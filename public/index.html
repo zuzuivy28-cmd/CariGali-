@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARI GALI: Latihan Cabaran & Nota</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mc_stone: '#7D7D7D', mc_stone_light: '#9E9E9E', mc_stone_dark: '#545454',
+                        mc_grass_top: '#59A64A', mc_dirt: '#866043', mc_gold: '#FEEA2A', mc_diamond: '#4AECDB',
+                    },
+                    fontFamily: {
+                        'pixel': ['"Press Start 2P"', 'cursive'],
+                        'pixel-text': ['"VT323"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --mc-green: #5b8731; --mc-grass-top: #71a93b; --mc-dirt: #866043; --mc-dirt-dark: #5d4028;
+            --mc-diamond: #53f6ff; --mc-gold: #ffd700; --mc-stone: #7d7d7d; --mc-stone-light: #9d9d9d; --mc-stone-dark: #555555;
+        }
+
+        body {
+            margin: 0; overflow-x: hidden; background-color: #78A7FF; font-family: 'VT323', monospace;
+            color: #333; user-select: none;
+            cursor: url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22white%22 stroke=%22black%22 stroke-width=%222%22 d=%22M2 2l18 8-8 3 4 9-3 2-4-9-5 6z%22/%3E%3C/svg%3E'), auto;
+        }
+
+        h1, h2, h3, .pixel-font { font-family: 'Press Start 2P', cursive; line-height: 1.5; }
+
+        /* --- BACKGROUND ANIMATIONS --- */
+        .sky-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -10; background: linear-gradient(to bottom, #4a8deb 0%, #78A7FF 50%, #a4c5f9 100%); overflow: hidden; }
+        .sun { position: absolute; top: 50px; right: 100px; width: 80px; height: 80px; background-color: #FFDF00; border: 4px solid #FFA500; box-shadow: 0 0 40px #FFDF00; animation: pulse 4s infinite alternate; }
+        .cloud { position: absolute; background: white; opacity: 0.8; box-shadow: 5px 5px 0px rgba(0,0,0,0.1); }
+        .c1 { width: 120px; height: 40px; top: 10%; animation: moveCloud 40s linear infinite; }
+        .c2 { width: 80px; height: 30px; top: 25%; animation: moveCloud 30s linear infinite 15s; }
+        .c3 { width: 150px; height: 50px; top: 15%; animation: moveCloud 50s linear infinite 5s; }
+        @keyframes moveCloud { 0% { left: -200px; } 100% { left: 100vw; } }
+
+        .ground-bg {
+            position: fixed; bottom: 0; left: 0; width: 100vw; height: 15vh;
+            background-image: linear-gradient(var(--mc-grass-top) 10px, transparent 10px), linear-gradient(var(--mc-dirt) 100%, transparent 0);
+            background-size: 100% 100%; z-index: -5; border-top: 4px solid #3e601d;
+        }
+
+        /* --- MINECRAFT UI BLOCKS & BUTTONS --- */
+        .mc-block {
+            background-color: var(--mc-dirt); border: 6px solid; border-color: #a07655 #4a331f #4a331f #a07655;
+            box-shadow: inset -4px -4px 0px rgba(0,0,0,0.3), inset 4px 4px 0px rgba(255,255,255,0.2), 10px 10px 0px rgba(0,0,0,0.4);
+            position: relative; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+        }
+        .mc-block-green { background-color: var(--mc-green); border-color: #8ce347 #3e601d #3e601d #8ce347; }
+        .mc-block-stone { background-color: var(--mc-stone); border-color: var(--mc-stone-light) var(--mc-stone-dark) var(--mc-stone-dark) var(--mc-stone-light); }
+        .mc-block:hover { transform: scale(1.03) translateY(-5px); filter: brightness(1.05); }
+
+        .pixel-box { background-color: #C6C6C6; border-style: solid; border-width: 4px; border-color: #FFFFFF #555555 #555555 #FFFFFF; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
+
+        .mc-btn {
+            background-color: #7D7D7D; border: 4px solid; border-color: #9E9E9E #545454 #545454 #9E9E9E;
+            color: white; font-family: 'Press Start 2P', cursive; text-shadow: 2px 2px 0px #333;
+            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s, background-color 0.2s;
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .mc-btn:hover { background-color: #8D8D8D; transform: scale(1.02); box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0.4); }
+        .mc-btn:disabled { background-color: #555; border-color: #333; color: #888; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .mc-btn:active:not(:disabled), .btn-press { border-color: #545454 #9E9E9E #9E9E9E #545454 !important; transform: scale(0.95) !important; box-shadow: 0 0 25px 10px rgba(255, 255, 255, 0.8) !important; }
+        
+        .mc-input { background-color: #000; color: #FFF; border: 4px solid #555; font-family: 'VT323', monospace; padding: 10px; font-size: 1.5rem; outline: none; }
+        .mc-input:focus { border-color: var(--mc-diamond); box-shadow: 0 0 10px var(--mc-diamond); }
+
+        /* --- TEXT EFFECTS & ANIMATIONS --- */
+        .neon-glow { text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--mc-diamond), 0 0 40px var(--mc-diamond), 3px 3px 0px #000; }
+        .diamond-shine { background: linear-gradient(90deg, #fff, var(--mc-diamond), #fff); background-size: 200% auto; color: transparent; -webkit-background-clip: text; background-clip: text; animation: shine 3s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
+        
+        .float-anim { animation: floatAnim 3s ease-in-out infinite; }
+        @keyframes floatAnim { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        
+        .bounce-anim { animation: bounceAnim 2s infinite; }
+        @keyframes bounceAnim { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
+        
+        .text-outline { text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0px 4px 0px #000; }
+
+        /* --- AVATAR MINEBOT --- */
+        .minebot-container { position: relative; display: inline-block; margin: 20px; }
+        .minebot { width: 100px; height: 100px; background-color: #d1d1d1; border: 4px solid #000; position: relative; box-shadow: inset -5px -5px 0px rgba(0,0,0,0.2), 5px 5px 0px rgba(0,0,0,0.5); animation: floatAnim 4s ease-in-out infinite; }
+        .minebot-eye { position: absolute; width: 20px; height: 20px; background-color: #000; top: 30px; } .eye-left { left: 20px; } .eye-right { right: 20px; }
+        .minebot-pupil { width: 8px; height: 8px; background-color: #fff; margin-top: 2px; margin-left: 2px; }
+        .minebot-smile { position: absolute; bottom: 20px; left: 30px; width: 40px; height: 10px; background-color: #000; }
+        .minebot-arm { position: absolute; width: 30px; height: 80px; background-color: #b0b0b0; border: 4px solid #000; top: 40px; transform-origin: top center; }
+        .arm-right { right: -40px; animation: waveAnim 2s infinite; }
+        @keyframes waveAnim { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-130deg); } }
+        .speech-bubble { position: absolute; top: -80px; left: 80px; background: white; color: black; padding: 15px; border: 4px solid black; border-radius: 10px; width: 250px; font-family: 'Press Start 2P', cursive; font-size: 10px; box-shadow: 4px 4px 0px rgba(0,0,0,0.5); opacity: 0; animation: fadeInBubble 0.5s forwards 1s, floatAnim 3s ease-in-out infinite; z-index: 50; }
+        .speech-bubble::after { content: ''; position: absolute; bottom: -15px; left: 20px; border-width: 15px 15px 0; border-style: solid; border-color: white transparent transparent transparent; }
+        .speech-bubble::before { content: ''; position: absolute; bottom: -21px; left: 16px; border-width: 19px 19px 0; border-style: solid; border-color: black transparent transparent transparent; }
+        @keyframes fadeInBubble { to { opacity: 1; } }
+
+        /* --- EFFECTS --- */
+        .enchanted { position: relative; overflow: hidden; }
+        .enchanted::before { content: ''; position: absolute; top: -150%; left: -150%; width: 300%; height: 300%; background: linear-gradient(45deg, transparent 45%, rgba(192,132,252,0.6) 48%, rgba(255,255,255,0.8) 50%, rgba(192,132,252,0.6) 52%, transparent 55%); transform: rotate(45deg); animation: glint 4s infinite linear; pointer-events: none; z-index: 10; mix-blend-mode: screen; }
+        @keyframes glint { 0% { top: -150%; left: -150%; } 100% { top: 50%; left: 50%; } }
+
+        .iso-wrapper { animation: float3D 4s ease-in-out infinite; }
+        @keyframes float3D { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.02); } }
+
+        .portal-nether { background: radial-gradient(circle at center, #E65100, #4A148C, #1A002A); animation: portalSwirl 6s linear infinite; box-shadow: inset 0 0 30px #E65100, 0 0 50px #8E24AA; }
+        @keyframes portalSwirl { 100% { filter: hue-rotate(360deg); transform: scale(1.05) rotate(5deg); } }
+
+        .hidden-screen { display: none !important; }
+        
+        .particle { position: absolute; pointer-events: none; z-index: 100; }
+        @keyframes burst { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+        
+        /* THEME LATIHAN EPIK */
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .spin-slow { animation: spinSlowAnim 8s linear infinite; }
+        @keyframes spinSlowAnim { 100% { transform: rotate(360deg); } }
+        .animate-bounce-short { animation: bounceShort 2s infinite; }
+        @keyframes bounceShort { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
+        @keyframes flickerTorch { 0%, 100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 10px #F59E0B); } 50% { opacity: 0.8; transform: scale(0.95); filter: drop-shadow(0 0 5px #F59E0B); } }
+        @keyframes blinkCrystal { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.5) drop-shadow(0 0 15px currentColor); } }
+
+        .torch-fire { animation: flickerTorch 0.5s infinite alternate; display: inline-block; }
+        .crystal-blink { animation: blinkCrystal 3s infinite; }
+        .glass-panel { background: rgba(18, 10, 3, 0.7) !important; border-color: rgba(255,255,255,0.1) !important; backdrop-filter: blur(8px); }
+        
+        .theme-tersurat { background: rgba(6, 78, 59, 0.85) !important; border-color: #34D399 !important; box-shadow: 0 0 25px rgba(52, 211, 153, 0.4) !important; backdrop-filter: blur(8px); }
+        .theme-tersirat { background: rgba(59, 7, 100, 0.85) !important; border-color: #A855F7 !important; box-shadow: 0 0 25px rgba(168, 85, 247, 0.4) !important; backdrop-filter: blur(8px); }
+        .theme-chatbox { background: rgba(59, 36, 22, 0.9) !important; border-color: #F59E0B !important; box-shadow: 0 0 25px rgba(245, 158, 11, 0.4) !important; backdrop-filter: blur(8px); }
+        .theme-shop { background: rgba(120, 53, 15, 0.85) !important; border-color: #FBBF24 !important; box-shadow: 0 0 20px rgba(251, 191, 36, 0.3) !important; backdrop-filter: blur(8px); }
+
+        .text-highlight { background-color: #fde047; color: #000; padding: 2px 4px; border: 1px solid #eab308; border-radius: 4px; font-weight: bold; animation: pulse 2s infinite; }
+        
+        /* SKRIN KEMENANGAN ANIMATIONS */
+        @keyframes floatBalloons { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+        @keyframes bounceMinecraft { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-30px) scale(1.05); } }
+        @keyframes glowDiamondEpik { 0%, 100% { filter: drop-shadow(0 0 20px #00ffff) drop-shadow(0 0 40px #00ffff); transform: translateY(0); } 50% { filter: drop-shadow(0 0 40px #00ffff) drop-shadow(0 0 80px #00ffff); transform: translateY(-15px); } }
+        @keyframes fallConfetti { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+        @keyframes floatXPEpik { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-300px) scale(1.8); opacity: 0; } }
+        
+        .float-balloons { animation: floatBalloons 4s ease-in-out infinite; }
+        .bounce-mc { animation: bounceMinecraft 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .glow-diamond-epik { animation: glowDiamondEpik 2s infinite; }
+        .confetti-piece { position: absolute; top: -10%; width: 20px; height: 20px; opacity: 0; animation: fallConfetti 3s linear infinite; z-index: 101; border-radius: 4px; }
+        .float-xp { position: absolute; font-size: 36px; font-weight: 900; color: #4ade80; text-shadow: 0 0 15px #22c55e, 0 0 5px black; animation: floatXPEpik 3s ease-out infinite; z-index: 102;}
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.4); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 10px; }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col relative">
+
+    <!-- GLOBAL AUDIO TOGGLE BUTTON -->
+    <button id="audio-toggle" onclick="toggleSFX(event)" class="mc-btn fixed top-4 right-4 z-50 p-3 bg-gray-800 text-white border-gray-600 rounded-lg" data-sound="none">
+        <i id="audio-icon" class="fas fa-volume-up text-xl"></i>
+    </button>
+
+    <!-- BACKGROUND ELEMENTS -->
+    <div class="sky-bg">
+        <div class="sun"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="cloud c3"></div>
+        <div class="absolute text-4xl float-anim" style="top: 20%; left: 10%; animation-delay: 0.5s;">💎</div>
+        <div class="absolute text-4xl float-anim" style="top: 60%; right: 15%; animation-delay: 1.2s;">⛏️</div>
+        <div class="absolute text-4xl float-anim" style="top: 30%; right: 25%; animation-delay: 0.8s;">📚</div>
+        <div class="absolute text-4xl float-anim" style="top: 70%; left: 20%; animation-delay: 1.5s;">🧠</div>
+    </div>
+    <div id="ambient-particles" class="absolute inset-0 z-0 pointer-events-none"></div>
+
+    <!-- HUD (Heads Up Display) -->
+    <div id="hud" class="fixed top-0 left-0 w-full p-4 flex justify-between items-start z-40 hidden-screen pointer-events-none">
+        <div class="flex gap-2 sm:gap-4 pointer-events-auto flex-wrap">
+            <div class="pixel-box bg-white bg-opacity-80 px-2 sm:px-4 py-2 flex items-center gap-2">
+                <span class="text-xl drop-shadow-md">💎</span>
+                <span id="emerald-count" class="font-pixel text-lg sm:text-xl font-bold text-green-700">15</span>
+            </div>
+            <div class="pixel-box bg-white bg-opacity-80 px-2 sm:px-4 py-2 flex items-center gap-2">
+                <span class="text-xl drop-shadow-md">🔮</span>
+                <span id="berlian-count" class="font-pixel text-lg sm:text-xl font-bold text-purple-700">2</span>
+            </div>
+            <div class="pixel-box bg-white bg-opacity-80 px-2 sm:px-4 py-2 flex items-center gap-2">
+                <span class="font-pixel text-blue-700 text-lg sm:text-xl font-bold">XP</span>
+                <span id="xp-count" class="font-pixel text-lg sm:text-xl font-bold text-blue-900">50</span>
+            </div>
+            <div class="pixel-box bg-white bg-opacity-80 px-2 sm:px-4 py-2 flex items-center gap-2" id="hud-markah" style="display: none;">
+                <span class="font-pixel text-red-700 text-lg sm:text-xl font-bold">🎯 Markah</span>
+                <span id="markah-count" class="font-pixel text-lg sm:text-xl font-bold text-red-900">0</span>
+            </div>
+        </div>
+        <button onclick="navTo('screen-landing')" class="mc-btn px-4 py-2 pointer-events-auto text-sm mt-12 md:mt-0" data-sound="book">
+            <i class="fas fa-home"></i> MENU UTAMA
+        </button>
+    </div>
+    <div class="ground-bg" id="ground-layer"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <main id="main-container" class="relative z-10 flex-grow flex flex-col items-center justify-center w-full h-full p-4 overflow-y-auto pb-24">
+
+        <!-- ================= SCREEN 0: LANDING PAGE ================= -->
+        <section id="screen-landing" class="w-full max-w-6xl flex flex-col items-center mt-10 relative">
+            <div class="text-center mb-16 relative w-full flex flex-col items-center">
+                <div class="minebot-container mb-8" id="minebot-utama">
+                    <div class="minebot">
+                        <div class="minebot-eye eye-left"><div class="minebot-pupil"></div></div>
+                        <div class="minebot-eye eye-right"><div class="minebot-pupil"></div></div>
+                        <div class="minebot-smile"></div>
+                        <div class="minebot-arm arm-right flex justify-center items-end pb-2"><span class="text-3xl" style="transform: rotate(45deg);">⛏️</span></div>
+                    </div>
+                    <div class="speech-bubble text-sm" id="minebot-msg-utama">Hai Pengembara! Mari cari isi tersurat dan gali isi tersirat bersama saya!</div>
+                </div>
+
+                <h1 class="pixel-font text-3xl md:text-5xl lg:text-6xl mb-6 bounce-anim tracking-wider">
+                    <span class="text-white text-outline drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)]">⛏️🌱 CARI GALI 💎🧠</span>
+                </h1>
+            </div>
+
+            <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 px-4 mb-20">
+                <!-- CARD 1: NOTA PENEROKAAN -->
+                <div class="mc-block mc-block-green p-6 md:p-8 flex flex-col items-center text-center rounded-2xl">
+                    <div class="relative w-40 h-40 flex items-center justify-center mb-6 float-anim">
+                        <div class="absolute w-32 h-32 bg-green-500/30 rounded-full blur-xl animate-pulse"></div>
+                        <svg class="w-32 h-32 relative z-10 drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 8h36v44H12z" fill="#5c3a21" />
+                            <path d="M16 12h28v36H16z" fill="#8c5a3c" />
+                            <path d="M20 16h20v28H20z" fill="#f4ecd8" />
+                            <path d="M28 8h4v44h-4z" fill="#9d4edd" class="animate-pulse" />
+                            <path d="M12 8h4v4h-4zM44 8h4v4h-4zM12 48h4v4h-4zM44 48h4v4h-4z" fill="#ffd700" />
+                            <rect x="18" y="20" width="4" height="4" fill="#a2d2ff" class="animate-bounce" style="animation-delay: 0.2s;"/>
+                            <rect x="34" y="28" width="4" height="4" fill="#ffd166" class="animate-bounce" style="animation-delay: 0.6s;"/>
+                            <rect x="22" y="34" width="4" height="4" fill="#f15bb5" class="animate-bounce" style="animation-delay: 1s;"/>
+                        </svg>
+                    </div>
+                    <h2 class="pixel-font text-3xl md:text-4xl lg:text-5xl text-yellow-300 mb-4 text-outline drop-shadow-[0_4px_0_rgba(0,0,0,0.8)] tracking-wide animate-pulse">NOTA PENEROKAAN</h2>
+                    <p class="text-2xl md:text-3xl mb-8 text-green-100 font-bold drop-shadow-md">"Sistem pembelajaran bersepadu aktif. Klik untuk masuk."</p>
+                    <button class="mc-btn w-full mt-auto text-sm md:text-base py-6 bg-green-600 hover:bg-green-500 enchanted" onclick="navTo('screen-map')" data-sound="portal">
+                        <i class="fas fa-play-circle text-2xl mr-2 animate-pulse"></i> ⛏️ MULAKAN PENEROKAAN
+                    </button>
+                </div>
+
+                <!-- CARD 2: LATIHAN CABARAN -->
+                <div class="mc-block mc-block-stone p-6 md:p-8 flex flex-col items-center text-center rounded-2xl">
+                    <div class="relative w-40 h-40 flex items-center justify-center mb-6 float-anim" style="animation-delay: 0.5s;">
+                        <div class="absolute w-32 h-32 bg-purple-500/30 rounded-full blur-xl animate-pulse"></div>
+                        <svg class="w-32 h-32 relative z-10 drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="22" stroke="#9333ea" stroke-width="4" stroke-dasharray="8 4" class="spin-slow" />
+                            <circle cx="32" cy="32" r="16" stroke="#c084fc" stroke-width="3" stroke-dasharray="4 2" class="spin-slow" style="animation-direction: reverse;" />
+                            <path d="M44 12 l8-8 l4 4 l-8 8 Z" fill="#53f6ff" />
+                            <path d="M41 15 l3-3 l5 5 l-3 3 Z" fill="#ffffff" opacity="0.8" />
+                            <path d="M24 32 l20-20 l4 4 l-20 20 Z" fill="#00adb5" />
+                            <path d="M20 36 l4-4 l8 8 l-4 4 Z" fill="#ffd700" />
+                            <path d="M16 40 l4-4 l4 4 l-4 4 Z" fill="#e0a500" />
+                            <path d="M28 28 l4-4 l4 4 l-4 4 Z" fill="#ffd700" />
+                            <path d="M12 44 l4-4 l8 8 l-4 4 Z" fill="#5d4037" />
+                            <path d="M8 48 l4-4 l4 4 l-4 4 Z" fill="#53f6ff" />
+                        </svg>
+                    </div>
+                    <h2 class="pixel-font text-3xl md:text-4xl lg:text-5xl text-cyan-300 mb-4 text-outline drop-shadow-[0_4px_0_rgba(0,0,0,0.8)] tracking-wide animate-bounce-short">LATIHAN CABARAN</h2>
+                    <p class="text-2xl md:text-3xl mb-8 text-gray-100 font-bold drop-shadow-md">"Sistem Pintar AI. Uji kemahiran anda di sini."</p>
+                    <button class="mc-btn w-full mt-auto text-sm md:text-base py-6 bg-blue-600 hover:bg-blue-500 enchanted" onclick="navTo('screen-latihan-profil')" data-sound="portal">
+                        💎 MULA CABARAN
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 1: MAP PENEROKAAN ================= -->
+        <section id="screen-map" class="w-full max-w-6xl hidden-screen flex flex-col items-center mt-10 pb-20">
+            <h2 class="font-pixel text-4xl text-white text-outline mb-12 flex items-center gap-4"><i class="fas fa-map text-mc_gold"></i> PETA PENGEMBARAAN</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 w-full px-4">
+                <div class="pixel-box bg-blue-100 p-0 flex flex-col items-center text-center transform transition duration-300 hover:-translate-y-4 hover:shadow-[0_20px_40px_rgba(0,0,255,0.4)] cursor-pointer group" onclick="navTo('screen-notes')" data-sound="walk">
+                    <div class="w-full bg-blue-600 border-b-4 border-blue-800 p-4 relative overflow-hidden pointer-events-none">
+                        <svg class="w-24 h-24 mx-auto iso-wrapper group-hover:scale-110 transition-transform" viewBox="0 0 64 64" fill="none">
+                            <rect x="12" y="12" width="40" height="40" fill="#8B4513" stroke="#3E1F00" stroke-width="4"/><rect x="20" y="20" width="24" height="24" fill="#D2B48C"/><rect x="24" y="26" width="16" height="4" fill="#CD5C5C" class="animate-pulse"/><path d="M16 12L32 20L48 12" stroke="#FFD700" stroke-width="4"/>
+                        </svg>
+                    </div>
+                    <div class="p-6 w-full pointer-events-none">
+                        <h3 class="font-pixel text-xl mb-3 text-blue-900">ZON 1: BUKU MAGIS</h3>
+                        <p class="font-pixel-text text-2xl mb-6 text-gray-700">Fahami rahsia tersurat dan tersirat.</p>
+                        <button class="mc-btn bg-blue-500 w-full py-3 text-lg pointer-events-none">MASUK</button>
+                    </div>
+                </div>
+                <div class="pixel-box bg-yellow-100 p-0 flex flex-col items-center text-center transform transition duration-300 hover:-translate-y-4 hover:shadow-[0_20px_40px_rgba(255,255,0,0.4)] cursor-pointer group" onclick="navTo('screen-examples')" data-sound="walk">
+                    <div class="w-full bg-yellow-500 border-b-4 border-yellow-700 p-4 relative overflow-hidden pointer-events-none">
+                        <svg class="w-24 h-24 mx-auto iso-wrapper group-hover:scale-110 transition-transform" viewBox="0 0 64 64" fill="none">
+                            <circle cx="28" cy="28" r="16" fill="#87CEEB" stroke="#FFD700" stroke-width="6"/><line x1="40" y1="40" x2="56" y2="56" stroke="#8B4513" stroke-width="8" stroke-linecap="round"/><circle cx="24" cy="24" r="4" fill="#FFF" opacity="0.6"/>
+                        </svg>
+                    </div>
+                    <div class="p-6 w-full pointer-events-none">
+                        <h3 class="font-pixel text-xl mb-3 text-yellow-900">ZON 2: CERITA KAMPUNG</h3>
+                        <p class="font-pixel-text text-2xl mb-6 text-gray-700">Kaji komik dan cerita Minecraft.</p>
+                        <button class="mc-btn bg-yellow-600 w-full py-3 text-lg pointer-events-none">MASUK</button>
+                    </div>
+                </div>
+                <div class="pixel-box bg-purple-100 p-0 flex flex-col items-center text-center transform transition duration-300 hover:-translate-y-4 hover:shadow-[0_20px_40px_rgba(128,0,128,0.4)] cursor-pointer group" onclick="navTo('screen-minigame')" data-sound="portal">
+                    <div class="w-full bg-purple-700 border-b-4 border-purple-900 p-4 relative overflow-hidden portal-nether pointer-events-none">
+                        <svg class="w-24 h-24 mx-auto group-hover:scale-110 transition-transform relative z-10" viewBox="0 0 64 64" fill="none">
+                            <rect x="8" y="4" width="48" height="56" fill="none" stroke="#2D0A3D" stroke-width="8"/><rect x="16" y="12" width="32" height="40" fill="#E65100" opacity="0.8" class="animate-pulse"/>
+                        </svg>
+                    </div>
+                    <div class="p-6 w-full pointer-events-none">
+                        <h3 class="font-pixel text-xl mb-3 text-purple-900">ZON 3: UJIAN PORTAL</h3>
+                        <p class="font-pixel-text text-2xl mb-6 text-gray-700">Pilih portal yang betul untuk menang!</p>
+                        <button class="mc-btn bg-purple-600 enchanted w-full py-3 text-lg pointer-events-none">MAIN SEKARANG!</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 2: NOTES ================= -->
+        <section id="screen-notes" class="w-full max-w-4xl hidden-screen flex flex-col pb-20 mt-10">
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <i class="fas fa-book-open text-4xl text-white text-outline"></i>
+                <h2 class="font-pixel text-4xl text-white text-outline text-center">BUKU PENGETAHUAN</h2>
+            </div>
+            <div class="pixel-box bg-[#F4E4BC] border-8 border-[#5A402D] p-8 shadow-2xl relative enchanted">
+                <div class="absolute top-2 left-2 bottom-2 w-4 bg-[#8B5A2B] border-r-2 border-[#5A402D]"></div>
+                <div class="pl-8 border-b-4 border-dashed border-[#866043] pb-8 mb-8">
+                    <div class="flex justify-between items-center bg-[#59A64A] border-4 border-white p-4 mb-4 shadow-lg transform -rotate-1 hover:rotate-0 transition-transform">
+                        <div class="flex items-center gap-3"><span class="text-3xl">👀</span><h3 class="font-pixel text-2xl text-white text-outline">APA ITU ISI TERSURAT?</h3></div>
+                        <button onclick="playTTS('Isi tersurat merupakan maklumat atau ayat yang disampaikan secara jelas dan sangat mudah untuk difahami oleh pembaca. Maklumat ini boleh didapati secara langsung di dalam petikan yang disediakan.')" class="mc-btn bg-yellow-400 text-black p-3 rounded-none" data-sound="bell"><i class="fas fa-volume-up text-xl pointer-events-none"></i></button>
+                    </div>
+                    <div class="font-pixel-text text-3xl leading-relaxed space-y-4 text-gray-900 ml-4">
+                        <p class="flex gap-2"><span class="text-green-600">✔</span> <span>Maklumat atau ayat yang disampaikan <span class="bg-yellow-200 px-2 font-bold shadow-sm">secara jelas</span>.</span></p>
+                        <p class="flex gap-2"><span class="text-green-600">✔</span> <span>Sangat <span class="bg-yellow-200 px-2 font-bold shadow-sm">mudah difahami</span> oleh pembaca.</span></p>
+                        <p class="flex gap-2"><span class="text-green-600">✔</span> <span>Boleh didapati <span class="bg-yellow-200 px-2 font-bold shadow-sm">secara langsung / zahir</span> di dalam petikan.</span></p>
+                    </div>
+                </div>
+                <div class="pl-8 pb-4">
+                    <div class="flex justify-between items-center bg-[#8E24AA] border-4 border-white p-4 mb-4 shadow-lg transform rotate-1 hover:rotate-0 transition-transform">
+                        <div class="flex items-center gap-3"><span class="text-3xl">🧠</span><h3 class="font-pixel text-2xl text-white text-outline">APA ITU ISI TERSIRAT?</h3></div>
+                        <button onclick="playTTS('Isi tersirat merujuk kepada maksud ayat yang tidak disampaikan secara terus terang. Pembaca perlu berfikir melangkaui apa yang tertulis untuk mencari maksud tersembunyi.')" class="mc-btn bg-yellow-400 text-black p-3 rounded-none" data-sound="bell"><i class="fas fa-volume-up text-xl pointer-events-none"></i></button>
+                    </div>
+                    <div class="font-pixel-text text-3xl leading-relaxed space-y-4 text-gray-900 ml-4">
+                        <p class="flex gap-2"><span class="text-purple-600">✦</span> <span>Maksud dan makna yang <span class="bg-purple-200 px-2 font-bold shadow-sm">tidak disampaikan secara terus terang</span>.</span></p>
+                        <p class="flex gap-2"><span class="text-purple-600">✦</span> <span>Pembaca <span class="bg-purple-200 px-2 font-bold shadow-sm">perlu berfikir</span> mencari maksud tersembunyi.</span></p>
+                        <p class="flex gap-2"><span class="text-purple-600">✦</span> <span>Hanya difahami jika kita faham <span class="bg-purple-200 px-2 font-bold shadow-sm">keseluruhan cerita</span>.</span></p>
+                    </div>
+                </div>
+                <div class="mt-10 text-center"><button onclick="navTo('screen-map')" class="mc-btn px-8 py-4 text-xl bg-gray-200 text-black"><i class="fas fa-arrow-left"></i> KEMBALI KE PETA</button></div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 3: EXAMPLES ================= -->
+        <section id="screen-examples" class="w-full max-w-5xl hidden-screen flex flex-col pb-20 mt-10">
+            <h2 class="font-pixel text-4xl text-white text-outline mb-10 text-center">CERITA & KOMIK</h2>
+            
+            <div class="space-y-12">
+                <!-- SITUASI 1 -->
+                <div class="pixel-box p-6 bg-white border-[12px] border-black animate-fade-in">
+                    <div class="flex justify-between items-center mb-6 bg-black text-white p-3">
+                        <h3 class="font-pixel text-2xl text-yellow-300">SITUASI 1: KEBERSIHAN</h3>
+                        <button onclick="playTTS('Situasi: Ali mencuci tangan dengan sabun sebelum makan. Isi tersurat: Ali mencuci tangan menggunakan sabun sebelum dia makan. Isi tersirat: Ali mahu memastikan tangannya bersih daripada kuman, atau Ali seorang murid yang mementingkan kebersihan diri.')" class="mc-btn bg-white text-black p-2" data-sound="bell"><i class="fas fa-volume-up pointer-events-none"></i></button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="border-4 border-black p-6 flex flex-col items-center justify-center bg-[#E0F7FA] relative overflow-hidden group">
+                            <svg class="w-32 h-32 relative z-10 drop-shadow-xl group-hover:scale-110 transition-transform" viewBox="0 0 64 64" fill="none">
+                                <circle cx="20" cy="20" r="8" fill="#FFF" opacity="0.8" stroke="#81D4FA" stroke-width="2"/>
+                                <circle cx="45" cy="15" r="5" fill="#FFF" opacity="0.8" stroke="#81D4FA" stroke-width="2"/>
+                                <circle cx="30" cy="50" r="10" fill="#FFF" opacity="0.8" stroke="#81D4FA" stroke-width="2"/>
+                                <path d="M15 40 Q 32 10, 49 40" stroke="#FFCC80" stroke-width="12" stroke-linecap="round" fill="none"/>
+                                <path d="M32 20 L36 30 A4 4 0 0 1 28 30 Z" fill="#29B6F6"/>
+                            </svg>
+                            <p class="font-pixel-text text-3xl mt-6 text-center font-bold bg-white p-2 border-2 border-black relative z-10 shadow-[4px_4px_0_0_rgba(0,0,0,1)]">
+                                "Ali mencuci tangan dengan sabun sebelum makan."
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-6 justify-center">
+                            <div class="pixel-box bg-[#E8F5E9] border-[#4CAF50] p-4 relative">
+                                <div class="absolute -left-4 -top-4 bg-green-500 text-white font-pixel p-2 border-2 border-black shadow-[2px_2px_0_0_rgba(0,0,0,1)]">TERSURAT</div>
+                                <p class="font-pixel-text text-3xl mt-4 leading-tight text-green-900">
+                                    Ali <span class="bg-green-200">mencuci tangan menggunakan sabun</span> sebelum dia makan.
+                                </p>
+                            </div>
+                            <div class="pixel-box bg-[#F3E5F5] border-[#9C27B0] p-4 relative">
+                                <div class="absolute -left-4 -top-4 bg-purple-500 text-white font-pixel p-2 border-2 border-black shadow-[2px_2px_0_0_rgba(0,0,0,1)] flex gap-2"><i class="fas fa-lightbulb text-yellow-300"></i> TERSIRAT</div>
+                                <p class="font-pixel-text text-3xl mt-4 leading-tight text-purple-900">
+                                    Ali mahu memastikan tangannya <span class="bg-purple-200">bersih daripada kuman</span>. Dia mementingkan kebersihan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SITUASI 2 -->
+                <div class="pixel-box p-8 bg-[#8D6E63] border-[10px] border-[#5D4037] relative animate-fade-in">
+                    <div class="absolute inset-2 bg-[#FFF8E1] border-4 border-dashed border-[#D7CCC8]"></div>
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-full flex justify-between items-center mb-6">
+                            <h3 class="font-pixel text-3xl text-[#5D4037] border-b-4 border-[#5D4037] pb-2">SITUASI 2: BUAH-BUAHAN</h3>
+                            <button onclick="playTTS('Hana sangat suka makan buah-buahan tempatan. Antara buah kegemarannya ialah buah betik, pisang dan rambutan. Buah-buahan ini sangat segar kerana baru dipetik. Datuk Hana memberitahu bahawa buah-buahan tempatan mengandungi banyak vitamin. Makan buah-buahan boleh menjadikan badan kita sentiasa sihat dan kuat.')" class="mc-btn bg-orange-300 text-black p-2" data-sound="bell"><i class="fas fa-volume-up pointer-events-none"></i> BACA CERITA</button>
+                        </div>
+                        
+                        <div class="flex justify-center gap-4 mb-6">
+                            <div class="w-20 h-20 bg-yellow-200 border-4 border-black rounded-full flex items-center justify-center text-4xl drop-shadow-md">🍌</div>
+                            <div class="w-20 h-20 bg-orange-200 border-4 border-black rounded-full flex items-center justify-center text-4xl drop-shadow-md">🥭</div>
+                            <div class="w-20 h-20 bg-red-200 border-4 border-black rounded-full flex items-center justify-center text-4xl drop-shadow-md">🍎</div>
+                        </div>
+
+                        <div class="font-pixel-text text-3xl leading-loose text-[#3E2723] px-4 md:px-10 text-justify mb-8">
+                            <p class="mb-4">Hana sangat suka makan buah-buahan tempatan. Antara buah kegemarannya ialah <span class="bg-yellow-300 px-1 font-bold shadow-sm">buah betik, pisang dan rambutan</span> yang ditanam oleh datuknya di kebun belakang rumah.</p>
+                            <p>Datuk Hana memberitahu bahawa buah-buahan tempatan <span class="bg-yellow-300 px-1 font-bold shadow-sm">mengandungi banyak vitamin</span>. Makan buah-buahan boleh menjadikan <span class="bg-yellow-300 px-1 font-bold shadow-sm">badan kita sentiasa sihat dan kuat</span>.</p>
+                        </div>
+                        
+                        <div class="w-full bg-[#2C2C2C] border-[6px] border-[#555555] p-6 pt-10 rounded relative shadow-[inset_0_0_20px_rgba(0,0,0,0.8)] mt-12">
+                            <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-red-600 border-4 border-black text-white px-4 py-3 font-pixel text-sm md:text-base animate-bounce shadow-[0_4px_0_#000] z-20 flex items-center gap-3">
+                                <i class="fas fa-exclamation-triangle text-yellow-300 animate-pulse text-2xl"></i>
+                                <span class="drop-shadow-md">PENTING! TULIS JAWAPAN DALAM AYAT PENUH!</span>
+                                <i class="fas fa-exclamation-triangle text-yellow-300 animate-pulse text-2xl"></i>
+                            </div>
+
+                            <div class="flex justify-between items-center mb-6 mt-4 border-b-2 border-green-800 pb-2">
+                                <h4 class="font-pixel text-xl text-green-400">SOALAN & JAWAPAN</h4>
+                            </div>
+
+                            <div class="space-y-6 font-pixel-text text-[26px] md:text-3xl text-white">
+                                <div class="bg-[#1A1A1A] p-5 border-l-[6px] border-blue-500 animate-fade-in">
+                                    <p class="text-blue-300 mb-3"><span class="font-pixel text-lg">Q1:</span> Apakah <u class="decoration-dashed decoration-blue-500 underline-offset-4">buah-buahan kegemaran Hana</u>?</p>
+                                    <div class="text-yellow-400 pl-8 relative">
+                                        <div class="absolute left-0 top-1 font-pixel text-lg text-green-400">A:</div>
+                                        <span class="text-white bg-blue-900 px-1 bg-opacity-40">Buah-buahan kegemaran Hana ialah</span> buah betik, pisang dan rambutan.
+                                    </div>
+                                </div>
+                                <div class="bg-[#1A1A1A] p-5 border-l-[6px] border-blue-500 animate-fade-in">
+                                    <p class="text-blue-300 mb-3"><span class="font-pixel text-lg">Q2:</span> Siapakah yang menanam <u class="decoration-dashed decoration-blue-500 underline-offset-4">buah-buahan tersebut</u>?</p>
+                                    <div class="text-yellow-400 pl-8 relative">
+                                        <div class="absolute left-0 top-1 font-pixel text-lg text-green-400">A:</div>
+                                        <span class="text-white bg-blue-900 px-1 bg-opacity-40">Buah-buahan tersebut ditanam oleh</span> datuk Hana di kebun belakang rumah.
+                                    </div>
+                                </div>
+                                <div class="bg-[#1A1A1A] p-5 border-l-[6px] border-blue-500 animate-fade-in">
+                                    <p class="text-blue-300 mb-3"><span class="font-pixel text-lg">Q3:</span> Mengapakah <u class="decoration-dashed decoration-blue-500 underline-offset-4">kita perlu makan buah-buahan</u>?</p>
+                                    <div class="text-yellow-400 pl-8 relative">
+                                        <div class="absolute left-0 top-1 font-pixel text-lg text-green-400">A:</div>
+                                        <span class="text-white bg-blue-900 px-1 bg-opacity-40">Kita perlu makan buah-buahan kerana ia</span> mengandungi banyak vitamin dan boleh menjadikan badan sentiasa sihat dan kuat.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SITUASI 3 -->
+                <div class="pixel-box p-8 bg-[#37474F] border-[10px] border-[#212121] relative shadow-2xl animate-fade-in">
+                    <div class="absolute inset-2 bg-[#ECEFF1] border-4 border-dashed border-[#B0BEC5]"></div>
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-full flex justify-between items-center mb-6">
+                            <div class="flex items-center gap-3">
+                                <span class="text-4xl animate-bounce">⚔️</span>
+                                <h3 class="font-pixel text-3xl text-[#212121] border-b-4 border-[#212121] pb-2">SITUASI 3: TEKUN BELAJAR</h3>
+                            </div>
+                            <button onclick="playTTS('Zarif merupakan seorang murid yang sangat tekun belajar. Dia selalu membuat latihan matematik yang diberikan oleh gurunya di rumah pada waktu petang. Zarif tidak pernah bertangguh dalam menyiapkan setiap kerja sekolah. Dia mahu mendapat keputusan yang cemerlang dalam ujian yang akan datang. Ketekunan Zarif membuahkan hasil apabila dia sering mendapat pujian. Dia juga seorang yang baik hati kerana sering membantu kawan-kawannya.')" class="mc-btn bg-teal-500 text-white p-2 hover:bg-teal-400" data-sound="bell"><i class="fas fa-volume-up pointer-events-none"></i> BACA CERITA</button>
+                        </div>
+                        
+                        <div class="font-pixel-text text-3xl leading-loose text-[#263238] px-4 md:px-10 text-justify mb-8 bg-white p-6 border-4 border-double border-gray-400 shadow-md">
+                            <p class="mb-4">Zarif merupakan seorang murid yang sangat tekun belajar. Dia <span class="bg-[#C8E6C9] px-1 font-bold">selalu membuat latihan matematik yang diberikan oleh gurunya di rumah pada waktu petang</span>.</p>
+                            <p class="mb-4">Zarif <span class="bg-[#D1C4E9] px-1 font-bold">tidak pernah bertangguh dalam menyiapkan setiap kerja sekolah</span>. Dia mahu <span class="bg-[#F8BBD0] px-1 font-bold">mendapat keputusan yang cemerlang dalam ujian yang akan datang</span>.</p>
+                            <p>Ketekunan Zarif membuahkan hasil apabila dia sering mendapat pujian. Dia juga seorang yang baik hati kerana <span class="bg-[#FFF9C4] px-1 font-bold">sering membantu kawan-kawan-nya</span>.</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full mt-6">
+                            <div class="pixel-box bg-[#E8F5E9] border-[#4CAF50] p-6 relative shadow-lg">
+                                <div class="absolute -top-5 left-6 bg-[#4CAF50] text-white font-pixel px-4 py-2 border-2 border-black shadow-[3px_3px_0_0_rgba(0,0,0,1)] flex items-center gap-2">
+                                    <span>👀</span> IDEA TERSURAT
+                                </div>
+                                <div class="mt-4 space-y-4">
+                                    <button onclick="playTTS('Idea tersurat pertama: Zarif selalu membuat latihan matematik yang diberikan oleh gurunya di rumah pada waktu petang. Idea tersurat kedua: Zarif sering membantu kawan-kawannya kerana dia seorang yang baik hati.')" class="mc-btn bg-[#4CAF50] hover:bg-green-600 p-2 text-sm text-white flex items-center gap-2 self-end mb-2" data-sound="bell">
+                                        <i class="fas fa-volume-up pointer-events-none"></i> DENGAR TERSURAT
+                                    </button>
+                                    <div class="font-pixel-text text-2xl text-green-900 bg-white bg-opacity-70 p-3 border border-green-300 rounded">
+                                        <span class="font-pixel text-base text-green-700 block mb-1">1. IDEA PENUH:</span>
+                                        Zarif selalu membuat latihan matematik yang diberikan oleh gurunya di rumah pada waktu petang.
+                                    </div>
+                                    <div class="font-pixel-text text-2xl text-green-900 bg-white bg-opacity-70 p-3 border border-green-300 rounded">
+                                        <span class="font-pixel text-base text-green-700 block mb-1">2. IDEA PENUH:</span>
+                                        Zarif sering membantu kawan-kawannya kerana dia seorang yang baik hati.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="pixel-box bg-[#F3E5F5] border-[#9C27B0] p-6 relative shadow-lg">
+                                <div class="absolute -top-5 left-6 bg-[#9C27B0] text-white font-pixel px-4 py-2 border-2 border-black shadow-[3px_3px_0_0_rgba(0,0,0,1)] flex items-center gap-2">
+                                    <span>🧠</span> IDEA TERSIRAT
+                                </div>
+                                <div class="mt-4 space-y-4">
+                                    <button onclick="playTTS('Idea tersirat pertama: Zarif merupakan seorang murid yang sangat berdisiplin dan menghargai masa kerana dia tidak pernah bertangguh menyiapkan kerja sekolah. Idea tersirat kedua: Zarif mempunyai cita-cita yang tinggi untuk berjaya kerana dia berusaha gigih demi mendapat keputusan cemerlang dalam ujian.')" class="mc-btn bg-[#9C27B0] hover:bg-purple-600 p-2 text-sm text-white flex items-center gap-2 self-end mb-2" data-sound="bell">
+                                        <i class="fas fa-volume-up pointer-events-none"></i> DENGAR TERSIRAT
+                                    </button>
+                                    <div class="font-pixel-text text-2xl text-purple-900 bg-white bg-opacity-70 p-3 border border-purple-300 rounded">
+                                        <span class="font-pixel text-base text-purple-700 block mb-1">1. IDEA PENUH:</span>
+                                        Zarif merupakan seorang murid yang sangat berdisiplin and menghargai masa kerana dia tidak pernah bertangguh menyiapkan kerja sekolah.
+                                    </div>
+                                    <div class="font-pixel-text text-2xl text-purple-900 bg-white bg-opacity-70 p-3 border border-purple-300 rounded">
+                                        <span class="font-pixel text-base text-purple-700 block mb-1">2. IDEA PENUH:</span>
+                                        Zarif mempunyai cita-cita yang tinggi untuk berjaya kerana dia berusaha gigih demi mendapat keputusan cemerlang.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="mt-10 text-center"><button onclick="navTo('screen-map')" class="mc-btn px-8 py-4 text-xl bg-gray-200 text-black"><i class="fas fa-arrow-left"></i> KEMBALI KE PETA</button></div>
+        </section>
+
+        <!-- ================= SCREEN 4: MINI GAME UJIAN PORTAL ================= -->
+        <section id="screen-minigame" class="w-full max-w-5xl hidden-screen flex flex-col items-center pb-20 mt-10">
+            <div class="w-full flex justify-between items-end mb-8 border-b-4 border-white pb-4">
+                <div>
+                    <h2 class="font-pixel text-4xl text-white text-outline mb-2">UJIAN PORTAL KEBENARAN</h2>
+                    <p class="font-pixel-text text-2xl text-yellow-300">Pilih portal yang betul untuk situasi di bawah!</p>
+                </div>
+                <div class="pixel-box bg-black text-green-400 p-3 text-2xl font-pixel flex items-center gap-2">
+                    <i class="fas fa-star"></i> <span id="mg-score">0</span>/5
+                </div>
+            </div>
+
+            <div class="pixel-box w-full p-8 text-center mb-12 bg-white relative shadow-[0_10px_0_rgba(0,0,0,0.2)]">
+                <button onclick="playTTS(document.getElementById('mg-situation').innerText + '. ' + document.getElementById('mg-statement').innerText)" class="absolute top-4 right-4 mc-btn p-3 bg-blue-500" data-sound="bell"><i class="fas fa-volume-up pointer-events-none"></i></button>
+                
+                <h3 class="font-pixel text-xl text-gray-500 mb-4 tracking-widest">SITUASI:</h3>
+                <p id="mg-situation" class="font-pixel-text text-4xl font-bold leading-relaxed mb-6">Ahmad memakai baju sejuk dan berselimut tebal.</p>
+                
+                <div class="bg-[#FFF9C4] border-4 border-[#FBC02D] p-6 inline-block w-full max-w-2xl shadow-inner">
+                    <h3 class="font-pixel text-lg text-yellow-800 mb-2">MAKLUMAT / AYAT:</h3>
+                    <p id="mg-statement" class="font-pixel-text text-4xl font-bold text-red-600">Cuaca pada waktu itu sangat sejuk.</p>
+                </div>
+                
+                <p class="font-pixel text-xl mt-8 text-gray-700 animate-pulse">Sila masuk ke portal yang betul 👇</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-12 w-full justify-center px-4 relative z-10">
+                <div onclick="checkPortal(event, 'tersurat')" class="cursor-pointer group flex flex-col items-center">
+                    <div class="portal-border w-48 h-64 bg-green-100 border-[12px] border-[#59A64A] relative overflow-hidden shadow-[0_0_30px_#00ff00] transition-transform duration-300 group-hover:scale-105 pointer-events-none">
+                        <div class="absolute inset-0 bg-[radial-gradient(circle,#a8ff78,#78ffd6)] opacity-50 group-hover:animate-spin" style="animation-duration: 10s;"></div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center z-10 gap-4">
+                            <span class="text-6xl drop-shadow-lg group-hover:scale-125 transition-transform">👀</span>
+                        </div>
+                    </div>
+                    <div class="mc-btn w-48 py-4 text-center bg-green-600 text-xl mt-4 font-bold border-green-800 pointer-events-none">TERSURAT</div>
+                </div>
+
+                <div class="font-pixel text-4xl text-white text-outline flex items-center justify-center opacity-50">ATAU</div>
+
+                <div onclick="checkPortal(event, 'tersirat')" class="cursor-pointer group flex flex-col items-center">
+                    <div class="portal-border w-48 h-64 portal-nether border-[12px] border-[#2D0A3D] relative overflow-hidden shadow-[0_0_30px_#800080] transition-transform duration-300 group-hover:scale-105 pointer-events-none">
+                        <div class="absolute inset-0 flex flex-col items-center justify-center z-10 gap-4">
+                            <span class="text-6xl drop-shadow-lg group-hover:scale-125 transition-transform">🧠</span>
+                        </div>
+                    </div>
+                    <div class="mc-btn w-48 py-4 text-center bg-purple-600 text-xl mt-4 font-bold border-purple-800 pointer-events-none">TERSIRAT</div>
+                </div>
+            </div>
+            
+            <div id="mg-feedback" class="h-24 mt-8 font-pixel text-2xl text-center flex items-center justify-center text-outline"></div>
+            
+            <button onclick="navTo('screen-map')" class="mc-btn px-6 py-3 mt-4 bg-gray-400">TINGGALKAN PORTAL</button>
+        </section>
+
+
+        <!-- ================= NEW SCREEN: LATIHAN PROFIL ================= -->
+        <section id="screen-latihan-profil" class="w-full max-w-4xl hidden-screen flex flex-col items-center justify-center mt-10 pb-20 text-white relative z-10 mx-auto animate-fade-in">
+            <div class="glass-panel border-4 border-[#F59E0B] rounded-3xl p-10 shadow-[0_0_40px_rgba(245,158,11,0.4)] w-full text-center relative overflow-hidden">
+                <div class="absolute top-4 left-6 text-4xl opacity-50 torch-fire">🔥</div>
+                <div class="absolute top-4 right-6 text-4xl opacity-50 torch-fire">🔥</div>
+                
+                <h2 class="text-3xl md:text-5xl font-pixel text-yellow-300 drop-shadow-md mb-4 leading-tight">SELAMAT DATANG KE<br>LATIHAN CARI GALI</h2>
+                <p class="text-xl font-pixel-text text-[#fde68a] mb-10">Sila masukkan nama dan pilih avatar anda sebelum memulakan cabaran!</p>
+
+                <div class="max-w-md mx-auto mb-8 bg-black/60 p-6 rounded-2xl border border-white/20 shadow-inner">
+                    <label class="block text-green-300 font-pixel text-sm uppercase tracking-widest mb-3 drop-shadow-md">Tulis Nama Anda:</label>
+                    <input type="text" id="input-nama-murid" placeholder="Cth: ALIFF" class="w-full text-center px-4 py-3 rounded-xl border-2 border-[#10b981] bg-black text-white placeholder-gray-500 font-pixel-text text-3xl focus:outline-none focus:border-[#34D399] focus:shadow-[0_0_15px_#34D399] uppercase transition-all" maxlength="12">
+                </div>
+
+                <div class="mb-10">
+                    <label class="block text-purple-300 font-pixel text-sm uppercase tracking-widest mb-4 drop-shadow-md">Pilih Avatar:</label>
+                    <div class="flex justify-center gap-4 sm:gap-8 flex-wrap">
+                        <div onclick="pilihAvatar('👦')" class="avatar-pil cursor-pointer w-20 h-20 bg-[#166534] border-4 border-[#34D399] rounded-2xl flex items-center justify-center text-5xl shadow-[0_0_15px_#34D399] transform transition hover:-translate-y-2">👦</div>
+                        <div onclick="pilihAvatar('👧')" class="avatar-pil cursor-pointer w-20 h-20 bg-black/40 border-4 border-white/20 rounded-2xl flex items-center justify-center text-5xl opacity-60 transform transition hover:-translate-y-2 hover:opacity-100">👧</div>
+                        <div onclick="pilihAvatar('🤖')" class="avatar-pil cursor-pointer w-20 h-20 bg-black/40 border-4 border-white/20 rounded-2xl flex items-center justify-center text-5xl opacity-60 transform transition hover:-translate-y-2 hover:opacity-100">🤖</div>
+                        <div onclick="pilihAvatar('🧙‍♂️')" class="avatar-pil cursor-pointer w-20 h-20 bg-black/40 border-4 border-white/20 rounded-2xl flex items-center justify-center text-5xl opacity-60 transform transition hover:-translate-y-2 hover:opacity-100">🧙‍♂️</div>
+                    </div>
+                </div>
+
+                <button onclick="simpanProfilDanMula()" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] font-pixel text-xl py-4 px-10 rounded-2xl border-b-8 border-[#b45309] active:translate-y-2 shadow-xl transition-all inline-flex items-center gap-3">
+                    TERUSKAN <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 5: DASHBOARD LATIHAN CABARAN ================= -->
+        <section id="screen-latihan-dash" class="w-full max-w-6xl hidden-screen flex flex-col mt-10 pb-20 text-white animate-fade-in">
+            
+            <div class="glass-panel border-4 border-white/20 rounded-3xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 relative mb-8">
+                <div class="absolute top-2 left-2 text-2xl torch-fire">🔥</div>
+                <div class="absolute top-2 right-2 text-2xl torch-fire">🔥</div>
+
+                <div class="flex items-center gap-4">
+                    <div id="dash-avatar" class="w-24 h-24 bg-[#166534] border-4 border-[#34D399] rounded-2xl flex items-center justify-center text-5xl shadow-[0_0_15px_#34D399] relative float-anim">
+                        👦
+                        <div class="absolute -bottom-3 -right-3 bg-[#F59E0B] text-white font-pixel text-[10px] px-2 py-1 rounded-full border-2 border-white shadow-lg">
+                            LV <span id="dash-lvl">1</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-pixel text-yellow-300 uppercase tracking-wide drop-shadow-md" id="dash-nama">PENGEMBARA</h3>
+                        <p class="text-sm text-green-200 font-bold drop-shadow-md mt-1">Markah Terkumpul: <span class="text-white text-xl" id="dash-markah">0</span></p>
+                        
+                        <div class="mt-3 w-56 bg-black h-5 rounded-full overflow-hidden border-2 border-white/20 relative shadow-inner">
+                            <div id="dash-xp-bar" class="bg-gradient-to-r from-[#22c55e] to-[#4ade80] h-full transition-all duration-300" style="width: 50%;"></div>
+                            <span id="dash-xp-text" class="absolute inset-0 flex items-center justify-center text-[10px] font-black text-white drop-shadow-md">50 / 100 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center md:items-end gap-3 bg-black/40 p-4 rounded-2xl border border-white/10">
+                    <span class="text-[11px] text-gray-300 font-bold uppercase tracking-wider">Peralatan Minecraft Aktif:</span>
+                    <div class="flex gap-2 min-h-[32px]" id="dash-inventory">
+                        <span class="text-xs text-gray-500 italic">Tiada peralatan di lombong.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- LOMBONG TERSURAT -->
+                        <div class="theme-tersurat rounded-3xl p-6 shadow-2xl flex flex-col justify-between transform transition hover:-translate-y-2 relative overflow-hidden">
+                            <div class="absolute -top-4 -right-4 text-6xl opacity-30">🟢</div>
+                            <div class="relative z-10">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="bg-[#065f46] border-2 border-[#34D399] text-[10px] text-[#a7f3d0] font-black px-3 py-1 rounded-full shadow-md">10 SOALAN</span>
+                                    <span class="text-4xl drop-shadow-lg crystal-blink" style="color: #34D399;">💎</span>
+                                </div>
+                                <h4 class="text-2xl font-pixel text-white mb-2 drop-shadow-md uppercase tracking-wider">Lombong Tersurat</h4>
+                                <p class="text-sm font-pixel-text text-xl text-[#d1fae5] leading-relaxed mb-5 drop-shadow-sm font-medium">Cari maklumat tertulis jelas. Tulis jawapan secara lengkap untuk melombong 2 markah penuh!</p>
+                                
+                                <div class="bg-black/50 p-3 rounded-xl border border-[#34D399]/50 mb-5 text-xs flex justify-between items-center shadow-inner">
+                                    <span class="text-gray-300 font-bold">Gerabak Galian:</span>
+                                    <span class="font-black text-[#34D399] text-sm"><span id="dash-prog-tersurat">0</span> / 10 Selesai</span>
+                                </div>
+                            </div>
+                            <button onclick="mulaTersurat()" class="w-full bg-[#10b981] hover:bg-[#22c55e] text-white font-black py-4 rounded-2xl border-b-8 border-[#047857] shadow-xl active:border-b-0 active:translate-y-2 transition-all text-lg flex items-center justify-center gap-2">
+                                <span>⛏️</span> Masuk Lombong
+                            </button>
+                        </div>
+
+                        <!-- GUA TERSIRAT -->
+                        <div class="theme-tersirat rounded-3xl p-6 shadow-2xl flex flex-col justify-between transform transition hover:-translate-y-2 relative overflow-hidden">
+                            <div class="absolute -bottom-4 -left-4 text-7xl opacity-30 spin-slow">🌀</div>
+                            <div class="relative z-10">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="bg-[#4c1d95] border-2 border-[#A855F7] text-[10px] text-[#e9d5ff] font-black px-3 py-1 rounded-full shadow-md">10 SOALAN</span>
+                                    <span class="text-4xl drop-shadow-lg float-anim" style="color: #A855F7;">🔮</span>
+                                </div>
+                                <h4 class="text-2xl font-pixel text-white mb-2 drop-shadow-md uppercase tracking-wider">Gua Tersirat</h4>
+                                <p class="text-sm font-pixel-text text-xl text-[#e9d5ff] leading-relaxed mb-5 drop-shadow-sm font-medium">Teka maksud terselindung. Kumpul klu misteri dan bina ayat untuk ganjaran epik!</p>
+                                
+                                <div class="bg-black/50 p-3 rounded-xl border border-[#A855F7]/50 mb-5 text-xs flex justify-between items-center shadow-inner">
+                                    <span class="text-gray-300 font-bold">Pintu Misteri:</span>
+                                    <span class="font-black text-[#A855F7] text-sm"><span id="dash-prog-tersirat">0</span> / 10 Selesai</span>
+                                </div>
+                            </div>
+                            <button onclick="mulaTersirat()" class="w-full bg-[#9333ea] hover:bg-[#a855f7] text-white font-black py-4 rounded-2xl border-b-8 border-[#581c87] shadow-xl active:border-b-0 active:translate-y-2 transition-all text-lg flex items-center justify-center gap-2">
+                                <span>🗝️</span> Buka Pintu Gua
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KEDAI -->
+                    <div class="theme-shop rounded-3xl p-6 relative">
+                        <div class="absolute top-4 right-6 text-4xl opacity-50 torch-fire">🏮</div>
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <h4 class="text-xl font-pixel text-white drop-shadow-md uppercase tracking-wide flex items-center gap-2">
+                                <span class="text-3xl">🛒</span> Kedai Penduduk Kampung
+                            </h4>
+                            <span class="text-[10px] bg-black/60 text-green-300 font-bold px-3 py-1.5 rounded-lg border border-[#F59E0B]/50 shadow-inner">
+                                Boost: <span id="dash-boost-xp" class="text-white">+0% XP</span>
+                            </span>
+                        </div>
+                        <p class="text-sm font-pixel-text text-xl text-[#fef3c7] mb-5 font-medium relative z-10">Tukar emerald dan berlian dengan peralatan berkuasa.</p>
+                        <button onclick="navTo('screen-kedai')" class="w-full bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] font-black py-4 rounded-2xl border-b-8 border-[#b45309] shadow-xl active:border-b-0 active:translate-y-2 transition-all text-lg flex items-center justify-center gap-2">
+                            <span>🛍️</span> Lawat Kedai Sekarang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CHATBOX KENYALANG AI DENGAN VOICE RECORDING -->
+                <div class="theme-chatbox rounded-3xl p-5 flex flex-col justify-between h-[480px]">
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-3 border-b-2 border-[#F59E0B]/30 pb-4 mb-4">
+                            <div class="relative">
+                                <span class="text-5xl float-anim block">🦜</span>
+                                <div class="absolute -bottom-2 -right-2 text-xl torch-fire">✨</div>
+                            </div>
+                            <div>
+                                <h4 class="font-pixel text-white text-lg tracking-wide uppercase drop-shadow-md">Kenyalang (AI)</h4>
+                                <p class="text-[11px] text-[#fcd34d] font-bold">Rakan Pembimbing BM Sarawak</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="chat-messages" class="flex-1 overflow-y-auto space-y-4 pr-2 mb-4 bg-black/50 p-4 rounded-2xl border-2 border-[#F59E0B]/40 shadow-inner relative z-10" style="scrollbar-width: thin;">
+                        <!-- Mesej AI -->
+                    </div>
+
+                    <div class="flex gap-2 relative z-10">
+                        <button id="btn-mic" onclick="mulakanRakamanLisan()" class="bg-[#38bdf8] hover:bg-[#0ea5e9] border-b-4 border-[#0284c7] text-white font-black px-4 py-3 rounded-xl text-lg shadow-lg active:border-b-0 active:translate-y-1 transition-all" title="Bercakap dengan Kenyalang"><i class="fas fa-microphone"></i></button>
+                        <input type="text" id="chat-input" placeholder="Tanya soalan BM..." onkeypress="if(event.key==='Enter') hantarMesejKenyalang()" class="flex-1 bg-black/60 border-2 border-[#F59E0B]/50 text-white rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#F59E0B] transition-all">
+                        <button onclick="hantarMesejKenyalang()" id="chat-btn" class="bg-[#22c55e] hover:bg-[#4ade80] border-b-4 border-[#166534] text-white font-black px-4 py-3 rounded-xl text-sm shadow-lg active:border-b-0 active:translate-y-1 transition-all">Hantar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="navTo('screen-landing')" class="mc-btn px-8 py-3 mt-12 bg-red-600 self-center">KEMBALI MENU UTAMA</button>
+        </section>
+
+
+        <!-- ================= SCREEN 6: LATIHAN TERSURAT ================= -->
+        <section id="screen-latihan-tersurat" class="w-full max-w-5xl hidden-screen flex flex-col pb-20 mt-10">
+            <div class="theme-tersurat rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 mb-6 relative z-10">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-black/30 rounded-xl flex items-center justify-center text-3xl border border-white/20 shadow-inner">🪓</div>
+                    <div>
+                        <h3 class="text-2xl font-pixel text-white drop-shadow-md">LOMBONG TERSURAT</h3>
+                        <p class="text-xs text-[#a7f3d0] font-bold font-pixel">Batu Galian <span id="ts-num">1</span>/10 (<span id="ts-jenis-label" class="text-yellow-300">OBJEKTIF</span>)</p>
+                    </div>
+                </div>
+                <button onclick="navTo('screen-latihan-dash')" class="bg-red-600 hover:bg-red-500 text-white text-sm font-black px-5 py-3 rounded-xl border-b-4 border-red-900 active:translate-y-1 shadow-lg">🚪 Keluar Gua</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass-panel border-2 border-[#34D399]/30 rounded-3xl p-6 relative shadow-xl">
+                        <button onclick="playTTS(document.getElementById('ts-teks').innerText)" class="absolute top-5 right-5 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] font-black text-xs px-4 py-2 rounded-xl flex items-center gap-2 shadow-lg border-b-4 border-[#b45309] active:translate-y-1">🔊 Dengar</button>
+                        <h4 id="ts-tajuk" class="text-yellow-300 font-pixel text-xl border-b-2 border-white/10 pb-3 mb-5 uppercase tracking-widest flex gap-2"><span>📜</span> Tajuk</h4>
+                        <p id="ts-teks" class="text-2xl leading-loose text-white font-pixel-text my-6 bg-black/40 p-6 rounded-2xl border border-white/5 shadow-inner">Teks</p>
+                    </div>
+
+                    <div class="glass-panel border-4 border-[#10b981] rounded-3xl p-6 shadow-[0_0_20px_rgba(16,185,129,0.2)] relative overflow-hidden">
+                        <h5 class="text-xl font-pixel text-white mb-6 flex items-start gap-3 relative z-10">
+                            <span class="bg-[#10b981] text-white px-3 py-1 rounded-xl text-sm border-b-4 border-[#047857]">SOALAN</span>
+                            <span id="ts-soalan" class="leading-snug flex-1">Soalan?</span>
+                            <button onclick="playTTS(document.getElementById('ts-soalan').innerText)" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] p-2 rounded-lg shrink-0 border-b-4 border-[#b45309] active:translate-y-1" title="Dengar Soalan"><i class="fas fa-volume-up"></i></button>
+                        </h5>
+
+                        <div id="ts-obj-container" class="grid grid-cols-1 gap-4 relative z-10" style="display: none;">
+                            <div id="ts-obj-0" class="p-2 rounded-2xl"></div>
+                            <div id="ts-obj-1" class="p-2 rounded-2xl"></div>
+                            <div id="ts-obj-2" class="p-2 rounded-2xl"></div>
+                        </div>
+
+                        <div id="ts-sub-container" class="space-y-5 relative z-10" style="display: none;">
+                            <div class="bg-gradient-to-r from-red-900/80 to-transparent p-5 rounded-2xl border-l-4 border-red-500 shadow-lg flex justify-between items-start gap-3">
+                                <div>
+                                    <label class="block text-red-300 font-pixel text-[10px] uppercase mb-1">💡 MISI GALIAN 2 MARKAH:</label>
+                                    <p class="text-white text-sm font-pixel-text text-xl">Taip jawapan dalam <span class="text-yellow-300 font-bold">Ayat Penuh</span> untuk 2 Markah! Jawapan ringkas hanya bernilai 1 Markah dan memaksa anda membuat pembetulan. Ejaan mesti betul.</p>
+                                </div>
+                                <button onclick="playTTS('Taip jawapan dalam Ayat Penuh untuk 2 Markah! Jawapan ringkas hanya bernilai 1 Markah dan memaksa anda membuat pembetulan. Ejaan mesti betul.')" class="bg-blue-500 hover:bg-blue-400 text-white p-2 rounded-lg shrink-0 border-b-4 border-blue-700 active:translate-y-1" title="Dengar Arahan"><i class="fas fa-volume-up"></i></button>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <input type="text" id="ts-input" class="flex-1 bg-black/60 border-2 border-[#10b981] text-white rounded-2xl px-5 py-4 font-pixel-text text-2xl focus:border-[#34D399]" placeholder="Menaip ayat lengkap di sini...">
+                                <button id="ts-btn-semak" onclick="semakTersuratSubjektif()" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] font-black px-8 py-4 rounded-2xl border-b-8 border-[#b45309] active:translate-y-2 text-lg">🔨 KETUK</button>
+                            </div>
+                        </div>
+
+                        <div id="ts-ralat" class="mt-4 bg-red-950/90 border-2 border-red-500 p-4 rounded-xl shadow-lg flex items-start gap-4 hidden">
+                            <span class="text-3xl mt-1">✏️</span>
+                            <div>
+                                <h6 class="text-red-400 font-pixel text-[10px] uppercase mb-1">Ejaan Tidak Tepat!</h6>
+                                <p class="text-red-100 font-pixel-text text-xl">Sila semak. Petunjuk: <span id="ts-ralat-klu" class="bg-red-500 text-white px-2 py-0.5 rounded font-black ml-1"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ts-feedback" class="space-y-4 mt-8 relative z-10 hidden animate-fade-in">
+                        <div id="ts-feedback-box" class="p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#064e3b] border-[#34D399]">
+                            <div class="flex items-center gap-5">
+                                <span id="ts-feedback-icon" class="text-6xl drop-shadow-xl crystal-blink">👑</span>
+                                <div>
+                                    <strong id="ts-feedback-title" class="block text-2xl font-pixel text-green-300 mb-1">CEMERLANG! 2 MARKAH</strong>
+                                    <p id="ts-feedback-desc" class="text-sm font-pixel-text text-2xl text-gray-200">Jawapan lengkap dan tepat.</p>
+                                </div>
+                            </div>
+                            <button id="ts-btn-next" onclick="nextSoalanTersurat()" class="bg-[#34D399] hover:bg-[#10b981] text-[#064e3b] font-black px-8 py-4 rounded-2xl border-b-8 border-[#047857] active:translate-y-2 text-lg">Seterusnya ➡️</button>
+                        </div>
+
+                        <!-- KAWASAN PEMBETULAN -->
+                        <div id="ts-pembetulan-container" class="bg-[#2a1a0d] border-4 border-dashed border-[#F59E0B] p-6 rounded-3xl space-y-4 shadow-inner hidden">
+                            <h6 class="text-sm font-pixel text-[#F59E0B] flex items-center gap-2"><span class="text-xl">⚙️</span> Misi Buka Laluan (Dapat 1 Markah)</h6>
+                            <p class="text-sm font-pixel-text text-xl text-white">Salin penuh ayat di bawah bagi mendapat 2 markah penuh untuk ke soalan seterusnya.</p>
+                            <div class="bg-black/60 p-4 rounded-2xl border border-white/10 text-sm font-pixel-text text-2xl text-[#fde68a] select-none">
+                                <span class="font-pixel text-red-400 mb-1 text-[10px] uppercase block">Jawapan Penuh:</span>
+                                "<span id="ts-pembetulan-contoh"></span>"
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                                <input type="text" id="ts-input-pembetulan" class="flex-1 bg-black/50 border-2 border-[#F59E0B] text-white rounded-xl px-4 py-3 font-pixel-text text-2xl" placeholder="Salin ayat di atas...">
+                                <button onclick="semakTersuratPembetulan()" class="bg-[#10b981] hover:bg-[#22c55e] text-white font-black px-6 py-3 rounded-xl border-b-4 border-[#047857] active:translate-y-1">Hantar 🔓</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6 relative z-10">
+                    <div class="glass-panel border-4 border-white/10 rounded-3xl p-8 flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
+                        <span class="font-pixel text-[10px] text-green-300 uppercase mb-4 z-10">Sasar Galian</span>
+                        <div id="ts-blok" class="w-40 h-40 relative transition-all duration-500 float-anim">
+                            <div class="bg-[#166534] h-10 rounded-t-2xl border-b-4 border-[#14532d] shadow-inner"></div>
+                            <div class="bg-[#78350f] h-[120px] rounded-b-2xl border-4 border-[#451a03] flex items-center justify-center relative">
+                                <span class="text-5xl text-gray-400 drop-shadow-xl">🟫</span>
+                            </div>
+                        </div>
+                        <div id="ts-blok-pecah" class="flex flex-col items-center justify-center h-40 hidden animate-fade-in relative">
+                            <span class="absolute inset-0 bg-[#34D399] blur-[30px] rounded-full opacity-50"></span>
+                            <span class="text-8xl drop-shadow-[0_0_30px_#34D399] float-anim relative z-10">💎</span>
+                        </div>
+                        <p class="text-sm font-pixel-text text-xl text-white mt-6">Pecahkan blok dengan jawapan yang betul!</p>
+                    </div>
+
+                    <div class="theme-shop rounded-3xl p-6 shadow-xl relative">
+                        <h5 class="font-pixel text-yellow-300 text-sm mb-4">💡 Bantuan MineBot</h5>
+                        <button id="ts-btn-hint" onclick="getHintTersurat()" class="w-full bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] font-black py-3 rounded-xl border-b-4 border-[#b45309] active:translate-y-1 mb-3">🔍 Pembayang (<span id="ts-hint-count">0</span>/3)</button>
+                        <div id="ts-hint-box" class="bg-black/60 p-4 rounded-xl border border-[#F59E0B]/50 text-sm font-pixel-text text-xl text-[#fde68a] hidden flex justify-between items-center gap-2">
+                            <div class="flex-1">
+                                <span class="font-pixel text-[#F59E0B] text-[8px] block mb-1">Info:</span>
+                                <p id="ts-hint-text" class="italic"></p>
+                            </div>
+                            <button onclick="playSound('bell'); playTTS(document.getElementById('ts-hint-text').innerText)" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] p-2 rounded-lg shrink-0 border-b-4 border-[#b45309] active:translate-y-1" title="Dengar Klu"><i class="fas fa-volume-up"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 7: LATIHAN TERSIRAT ================= -->
+        <section id="screen-latihan-tersirat" class="w-full max-w-5xl hidden-screen flex flex-col pb-20 mt-10">
+            <div class="theme-tersirat rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 mb-6 relative z-10">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-black/30 rounded-xl flex items-center justify-center text-3xl border border-white/20 shadow-inner">🔮</div>
+                    <div>
+                        <h3 class="text-2xl font-pixel text-white drop-shadow-md">GUA TERSIRAT</h3>
+                        <p class="text-xs text-[#e9d5ff] font-bold font-pixel">Bilik <span id="tsi-num">1</span>/10 (<span id="tsi-jenis-label" class="text-yellow-300">OBJEKTIF</span>)</p>
+                    </div>
+                </div>
+                <button onclick="navTo('screen-latihan-dash')" class="bg-red-600 hover:bg-red-500 text-white text-sm font-black px-5 py-3 rounded-xl border-b-4 border-red-900 active:translate-y-1 shadow-lg">🚪 Keluar Gua</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass-panel border-2 border-[#A855F7]/30 rounded-3xl p-6 relative shadow-xl">
+                        <button onclick="playTTS(document.getElementById('tsi-teks').innerText)" class="absolute top-5 right-5 bg-[#c084fc] hover:bg-[#d8b4fe] text-[#3b0764] font-black text-xs px-4 py-2 rounded-xl flex items-center gap-2 border-b-4 border-[#7e22ce] active:translate-y-1">🔊 Dengar</button>
+                        <h4 id="tsi-tajuk" class="text-cyan-300 font-pixel text-xl border-b-2 border-white/10 pb-3 mb-5 uppercase tracking-widest flex gap-2"><span>📖</span> Tajuk</h4>
+                        <p id="tsi-teks" class="text-2xl leading-loose text-white font-pixel-text my-6 bg-black/40 p-6 rounded-2xl border border-[#A855F7]/30 shadow-inner">Teks</p>
+                    </div>
+
+                    <!-- BLOK MISTERI (KLUS) -->
+                    <div class="glass-panel border-4 border-[#A855F7]/50 rounded-3xl p-6 shadow-[0_0_20px_rgba(168,85,247,0.2)]">
+                        <h5 class="text-sm font-pixel text-yellow-300 mb-4 flex items-center gap-2"><span class="text-xl">⛏️</span> Ketuk Blok Untuk Klu:</h5>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4" id="tsi-klu-container"></div>
+                    </div>
+
+                    <div class="glass-panel border-4 border-[#7e22ce] rounded-3xl p-6 shadow-[0_0_20px_rgba(126,34,206,0.3)] relative overflow-hidden">
+                        <h5 class="text-xl font-pixel text-white mb-6 flex items-start gap-3 relative z-10">
+                            <span class="bg-[#9333ea] text-white px-3 py-1 rounded-xl text-sm border-b-4 border-[#581c87]">SOALAN</span>
+                            <span id="tsi-soalan" class="leading-snug flex-1">Soalan?</span>
+                            <button onclick="playTTS(document.getElementById('tsi-soalan').innerText)" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] p-2 rounded-lg shrink-0 border-b-4 border-[#b45309] active:translate-y-1" title="Dengar Soalan"><i class="fas fa-volume-up"></i></button>
+                        </h5>
+
+                        <div id="tsi-obj-container" class="grid grid-cols-1 gap-4 relative z-10" style="display: none;">
+                            <div id="tsi-obj-0" class="p-2 rounded-2xl"></div>
+                            <div id="tsi-obj-1" class="p-2 rounded-2xl"></div>
+                            <div id="tsi-obj-2" class="p-2 rounded-2xl"></div>
+                        </div>
+
+                        <div id="tsi-sub-container" class="space-y-5 relative z-10" style="display: none;">
+                            <div class="bg-gradient-to-r from-purple-900/80 to-transparent p-5 rounded-2xl border-l-4 border-[#A855F7] shadow-lg flex justify-between items-start gap-3">
+                                <div>
+                                    <label class="block text-[#d8b4fe] text-[10px] font-pixel mb-1">💡 CABARAN SIHIR 2 MARKAH:</label>
+                                    <p class="text-white text-sm font-pixel-text text-xl">Tulis kesimpulan tersirat dalam <span class="text-yellow-300 font-bold">Ayat Penuh</span>. Jawapan ringkas 1 Markah & anda perlu buat pembetulan.</p>
+                                </div>
+                                <button onclick="playTTS('Tulis kesimpulan tersirat dalam Ayat Penuh. Jawapan ringkas hanya satu Markah dan anda perlu buat pembetulan.')" class="bg-blue-500 hover:bg-blue-400 text-white p-2 rounded-lg shrink-0 border-b-4 border-blue-700 active:translate-y-1" title="Dengar Arahan"><i class="fas fa-volume-up"></i></button>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <input type="text" id="tsi-input" class="flex-1 bg-black/60 border-2 border-[#A855F7] text-white rounded-2xl px-5 py-4 font-pixel-text text-2xl focus:border-[#d8b4fe]" placeholder="Menaip ayat kesimpulan...">
+                                <button id="tsi-btn-semak" onclick="semakTersiratSubjektif()" class="bg-[#c084fc] hover:bg-[#d8b4fe] text-[#3b0764] font-black px-8 py-4 rounded-2xl border-b-8 border-[#7e22ce] active:translate-y-2 text-lg">🔨 MANTRA</button>
+                            </div>
+                        </div>
+
+                        <div id="tsi-ralat" class="mt-4 bg-red-950/90 border-2 border-red-500 p-4 rounded-xl shadow-lg flex items-start gap-4 hidden">
+                            <span class="text-3xl mt-1">✏️</span>
+                            <div>
+                                <h6 class="text-red-400 font-pixel text-[10px] uppercase mb-1">Ejaan Tidak Tepat!</h6>
+                                <p class="text-red-100 font-pixel-text text-xl">Sila semak. Petunjuk: <span id="tsi-ralat-klu" class="bg-red-500 text-white px-2 py-0.5 rounded font-black ml-1"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tsi-feedback" class="space-y-4 mt-8 relative z-10 hidden animate-fade-in">
+                        <div id="tsi-feedback-box" class="p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#3b0764] border-[#A855F7]">
+                            <div class="flex items-center gap-5">
+                                <span id="tsi-feedback-icon" class="text-6xl drop-shadow-xl crystal-blink">👑</span>
+                                <div class="flex-1">
+                                    <strong id="tsi-feedback-title" class="block text-2xl font-pixel text-[#e9d5ff] mb-1">PENAAKULAN BIJAK! 2 MARKAH</strong>
+                                    <p id="tsi-feedback-desc" class="text-sm font-pixel-text text-2xl text-gray-200 mt-1">Sempurna merungkai maksud tersirat.</p>
+                                    <div id="tsi-nota" class="bg-black/50 p-3 mt-3 rounded-xl border border-[#A855F7]/50 text-sm font-pixel-text text-xl text-[#e9d5ff] hidden">
+                                        <span class="text-[#c084fc] font-pixel text-[8px] uppercase block mb-1">Nota Magis:</span>
+                                        <span id="tsi-nota-teks"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="tsi-btn-next" onclick="nextSoalanTersirat()" class="bg-[#c084fc] hover:bg-[#d8b4fe] text-[#3b0764] font-black px-8 py-4 rounded-2xl border-b-8 border-[#7e22ce] active:translate-y-2 text-lg">Seterusnya ➡️</button>
+                        </div>
+
+                        <!-- KAWASAN PEMBETULAN -->
+                        <div id="tsi-pembetulan-container" class="bg-[#1e1b4b] border-4 border-dashed border-[#8b5cf6] p-6 rounded-3xl space-y-4 shadow-inner hidden">
+                            <h6 class="text-sm font-pixel text-[#a78bfa] flex items-center gap-2"><span class="text-xl">⚙️</span> Kunci Laluan Rahsia (Dapat 1 Markah)</h6>
+                            <p class="text-sm font-pixel-text text-xl text-white">Taip semula ayat kesimpulan format penuh ini untuk melepasi halangan.</p>
+                            <div class="bg-black/60 p-4 rounded-2xl border border-blue-500/50 text-sm font-pixel-text text-2xl text-[#bfdbfe] select-none">
+                                <span class="font-pixel text-yellow-300 mb-1 text-[10px] uppercase block">Jawapan Penuh:</span>
+                                "<span id="tsi-pembetulan-contoh"></span>"
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                                <input type="text" id="tsi-input-pembetulan" class="flex-1 bg-black/50 border-2 border-[#8b5cf6] text-white rounded-xl px-4 py-3 font-pixel-text text-2xl" placeholder="Salin ayat di atas...">
+                                <button onclick="semakTersiratPembetulan()" class="bg-[#8b5cf6] hover:bg-[#a78bfa] text-white font-black px-6 py-3 rounded-xl border-b-4 border-[#5b21b6] active:translate-y-1">Hantar 🗝️</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6 relative z-10">
+                    <div class="glass-panel border-4 border-white/10 rounded-3xl p-8 flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
+                        <span class="font-pixel text-[10px] text-[#e9d5ff] uppercase mb-4 z-10">Peti Harta Gua</span>
+                        <div id="tsi-peti" class="text-8xl drop-shadow-2xl float-anim mb-4 relative z-10">🧰</div>
+                        <div id="tsi-mahkota" class="text-8xl drop-shadow-[0_0_30px_#A855F7] float-anim mb-4 relative z-10 hidden">👑</div>
+                        <p class="text-sm font-pixel-text text-xl text-gray-300 mt-6 z-10 relative">Rungkai jawapan bertulis untuk merampas harta!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 8: KEDAI PERALATAN ================= -->
+        <section id="screen-kedai" class="w-full max-w-5xl hidden-screen flex flex-col pb-20 mt-10 relative z-10">
+            <div class="theme-shop rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xl mb-8 border-4 border-[#FBBF24]">
+                <div class="flex items-center gap-4">
+                    <span class="text-5xl float-anim">🛒</span>
+                    <div>
+                        <h3 class="text-2xl font-pixel text-yellow-300 drop-shadow-md tracking-wider">KEDAI REKREASI MINER</h3>
+                        <p class="text-sm font-pixel-text text-xl text-[#fef3c7] font-medium">Guna mata Emerald/Berlian untuk beli pengubah XP!</p>
+                    </div>
+                </div>
+                <div class="flex gap-2 font-pixel">
+                    <div class="bg-black/50 border-2 border-green-500 px-4 py-2 text-green-400 rounded-xl">💎 <span id="kedai-em">0</span></div>
+                    <div class="bg-black/50 border-2 border-purple-500 px-4 py-2 text-purple-400 rounded-xl">🔮 <span id="kedai-br">0</span></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="kedai-container">
+                <!-- Diisi oleh JS -->
+            </div>
+
+            <button onclick="navTo('screen-latihan-dash')" class="bg-red-600 hover:bg-red-500 text-white font-pixel px-8 py-4 mt-12 text-xl self-center rounded-2xl border-b-8 border-red-900 active:translate-y-2">KEMBALI KE DASHBOARD</button>
+        </section>
+
+        <!-- ================= SCREEN 9: KEMENANGAN EPIK LATIHAN ================= -->
+        <section id="screen-latihan-tamat" class="w-full h-full hidden-screen flex flex-col items-center justify-center text-center absolute inset-0 z-50 animate-fade-in" style="background: linear-gradient(to bottom, #00c6ff, #0072ff, #4facfe);">
+            <div class="absolute inset-0 overflow-hidden pointer-events-none" id="tamat-confetti"></div>
+            <div class="epic-bg-clouds opacity-30 z-0"></div>
+            <div class="absolute top-[-50px] right-[-50px] w-96 h-96 bg-yellow-200 rounded-full blur-[100px] opacity-80 z-0 pointer-events-none"></div>
+            <div class="absolute top-10 left-10 md:left-20 text-7xl md:text-[120px] float-balloons z-20">🎈✨</div>
+            <div class="absolute top-20 right-10 md:right-20 text-7xl md:text-[120px] float-balloons z-20" style="animation-delay: 1s;">🎉🎈</div>
+
+            <div class="relative z-30 mb-auto mt-24 md:mt-32 bg-black/50 p-8 md:p-12 rounded-[40px] backdrop-blur-lg border-8 border-white/20 shadow-[0_20px_60px_rgba(0,0,0,0.6)] w-[90%] max-w-5xl mx-auto transform transition-all hover:scale-105">
+                <h1 class="text-7xl md:text-[140px] font-pixel text-white drop-shadow-2xl tracking-widest uppercase mb-6 leading-none" style="text-shadow: 8px 8px 0 #d946ef, -8px -8px 0 #0ea5e9;">Tahniah! 🎉</h1>
+                <p class="text-2xl md:text-4xl font-pixel-text font-extrabold text-[#fde047] drop-shadow-[0_5px_5px_rgba(0,0,0,1)] leading-tight mt-6">
+                    Hebat! Anda berjaya menjawab semua soalan <span id="tamat-desc" class="text-white border-b-4 border-dashed border-[#fde047] pb-1">Modul</span> dengan cemerlang!
+                </p>
+                <div class="flex justify-center gap-8 mt-10">
+                    <div class="text-center"><div class="text-4xl font-pixel text-green-400 drop-shadow-lg">+500 XP</div></div>
+                    <div class="text-center"><div class="text-4xl font-pixel text-blue-400 drop-shadow-lg">+50 💎</div></div>
+                    <div class="text-center"><div class="text-4xl font-pixel text-purple-400 drop-shadow-lg">+5 🔮</div></div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-0 left-0 right-0 h-[40vh] min-h-[350px] border-t-[20px] border-[#22c55e] z-20 flex items-end justify-center pb-8" style="background: linear-gradient(to bottom, #78350f, #271404);">
+                <div class="w-full max-w-7xl relative h-full flex items-end justify-between px-6 sm:px-16">
+                    <div class="flex items-end gap-3 opacity-95 text-7xl md:text-[120px] drop-shadow-2xl">🌲 🌊 🟫</div>
+                    <div class="flex flex-col items-center justify-end relative bottom-12 md:bottom-16">
+                        <div class="text-8xl md:text-[160px] glow-diamond-epik mb-4 absolute bottom-48 md:bottom-56 z-10">💎✨</div>
+                        <div class="text-9xl md:text-[200px] drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)] z-20 relative hover:scale-110 transition-transform cursor-pointer">🧰📚🌟</div>
+                    </div>
+                    <div class="flex items-end gap-6 text-8xl md:text-[130px] relative bottom-8 drop-shadow-2xl">
+                        <div class="bounce-mc">👦⛏️</div>
+                        <div class="bounce-mc" style="animation-delay: 0.3s;">🦜👍</div>
+                    </div>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-yellow-400/40 via-transparent to-transparent pointer-events-none"></div>
+            </div>
+
+            <div class="absolute bottom-[4vh] md:bottom-16 z-40 flex flex-col sm:flex-row gap-8">
+                <button onclick="resetLatihan()" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] font-pixel text-xl md:text-2xl py-6 px-14 rounded-3xl border-b-[12px] border-[#b45309] active:translate-y-3 shadow-[0_15px_40px_rgba(0,0,0,0.6)]">🔄 MAIN LAGI</button>
+                <button onclick="navTo('screen-latihan-dash'); document.getElementById('screen-latihan-tamat').classList.add('hidden-screen');" class="bg-[#22c55e] hover:bg-[#4ade80] text-white font-pixel text-xl md:text-2xl py-6 px-14 rounded-3xl border-b-[12px] border-[#15803d] active:translate-y-3 shadow-[0_15px_40px_rgba(0,0,0,0.6)]">SETERUSNYA ➡️</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- LOGIC & SCRIPTS (GABUNGAN ASAL + REACT LATIHAN PORT) -->
+    <script>
+        /* =========================================================================
+           DATA & GLOBAL STATE LATIHAN
+           ========================================================================= */
+        const SOALAN_TERSURAT = [
+            { id: 1, jenis: "objektif", tajuk: "Kembara di Kebun Pak Abu", teks: "Pak Abu menanam sayur bayam di kebunnya. Dia menyiram sayur itu setiap pagi supaya subur.", soalan: "Apakah yang ditanam oleh Pak Abu di kebunnya?", jawapanBetul: "Pak Abu menanam sayur bayam di kebunnya.", jawapanLengkap: "Pak Abu menanam sayur bayam di kebunnya", pilihan: ["Pak Abu menanam sayur bayam di kebunnya.", "Pak Abu menanam pokok bunga di kebunnya.", "Pak Abu menanam buah durian di kebunnya."], petunjuk: ["Jawapan ini ada ditulis jelas dalam petikan tahu!", "Cuba cari perkataan yang sama dengan 'menanam' dalam teks.", "Lihat ayat yang pertama sekali!"], highlightPerkataan: "sayur bayam" },
+            { id: 2, jenis: "objektif", tajuk: "Kucing Comel Sarah", teks: "Sarah memberi makan ikan kepada kucingnya yang bernama Tompok. Kucing itu makan dengan sangat gelojoh.", soalan: "Apakah makanan yang diberikan oleh Sarah kepada Tompok?", jawapanBetul: "Sarah memberi makan ikan kepada Tompok.", jawapanLengkap: "Sarah memberi makan ikan kepada Tompok", pilihan: ["Sarah memberi makan nasi goreng kepada Tompok.", "Sarah memberi makan ikan kepada Tompok.", "Sarah memberi makan biskut coklat kepada Tompok."], petunjuk: ["Jawapan ini ada dalam petikan.", "Apakah yang dimakan oleh kucing? Cuba baca ayat pertama.", "Cari perkataan selepas 'memberi makan...'."], highlightPerkataan: "ikan" },
+            { id: 3, jenis: "objektif", tajuk: "Ayah Cuci Kereta", teks: "Ayah menggunakan sabun dan air untuk mencuci kereta merahnya pada hari Sabtu.", soalan: "Bilakah ayah mencuci keretanya?", jawapanBetul: "Ayah mencuci keretanya pada hari Sabtu.", jawapanLengkap: "Ayah mencuci keretanya pada hari Sabtu", pilihan: ["Ayah mencuci keretanya pada hari Ahad.", "Ayah mencuci keretanya pada hari Isnin.", "Ayah mencuci keretanya pada hari Sabtu."], petunjuk: ["Ada jawapan jelas di hujung sekali ayat.", "Cuba tengok hari apa yang ditulis dalam petikan.", "Perkataan itu bermula dengan huruf 'S'."], highlightPerkataan: "hari Sabtu" },
+            { id: 4, jenis: "objektif", tajuk: "Hobi Membaca Raju", teks: "Raju suka membaca buku cerita di perpustakaan sekolah pada waktu rehat.", soalan: "Di manakah Raju membaca buku cerita?", jawapanBetul: "Raju membaca buku cerita di perpustakaan sekolah.", jawapanLengkap: "Raju membaca buku cerita di perpustakaan sekolah", pilihan: ["Raju membaca buku cerita di padang sekolah.", "Raju membaca buku cerita di kantin sekolah.", "Raju membaca buku cerita di perpustakaan sekolah."], petunjuk: ["Cari perkataan tempat selepas 'membaca buku cerita di...'", "Tempat ini sangat senyap dan mempunyai banyak buku.", "Perkataan bermula dengan 'perpustakaan...'"], highlightPerkataan: "perpustakaan sekolah" },
+            { id: 5, jenis: "isi_tempat_kosong", tajuk: "Kebersihan Diri", teks: "Amir menggosok gigi sebanyak dua kali sehari menggunakan ubat gigi supaya giginya tidak rosak.", soalan: "Kenal pasti dan tuliskan satu isi tersurat daripada petikan di atas.", jawapanBetul: "ubat gigi", jawapanLengkap: "Amir menggosok gigi menggunakan ubat gigi", petunjuk: ["Cari perkataan selepas perkataan 'menggunakan...'.", "Ia diletakkan di atas berus gigi."], highlightPerkataan: "ubat gigi" },
+            { id: 6, jenis: "isi_tempat_kosong", tajuk: "Kesihatan Badan", teks: "Siti suka minum susu segar setiap pagi sebelum pergi ke sekolah untuk mendapat tenaga.", soalan: "Kenal pasti dan tuliskan satu isi tersurat daripada petikan di atas.", jawapanBetul: "susu segar", jawapanLengkap: "Siti suka minum susu segar sebelum pergi ke sekolah", petunjuk: ["Cecair berwarna putih yang sangat baik untuk tulang.", "Cuba baca ayat pertama dengan teliti."], highlightPerkataan: "susu segar" },
+            { id: 7, jenis: "isi_tempat_kosong", tajuk: "Pokok Bunga Ibu", teks: "Ibu menanam pokok bunga mawar di dalam pasu besar yang berwarna merah.", soalan: "Kenal pasti dan tuliskan satu isi tersurat daripada petikan di atas.", jawapanBetul: "merah", jawapanLengkap: "Pasu bunga ibu berwarna merah", petunjuk: ["Lihat perkataan paling akhir dalam ayat tersebut.", "Sama warna dengan buah strawberi!"], highlightPerkataan: "merah" },
+            { id: 8, jenis: "isi_tempat_kosong", tajuk: "Sukan Kegemaran", teks: "Chong Wei bermain badminton di dewan bersama abangnya pada petang kelmarin.", soalan: "Kenal pasti dan tuliskan satu isi tersurat daripada petikan di atas.", jawapanBetul: "badminton", jawapanLengkap: "Chong Wei bermain badminton di dewan bersama abangnya", petunjuk: ["Sukan ini menggunakan raket dan bulu tangkis.", "Ada ditulis jelas selepas perkataan 'bermain'."], highlightPerkataan: "badminton" },
+            { id: 9, jenis: "isi_tempat_kosong", tajuk: "Bekal Makanan", teks: "Adili membawa bekal roti bakar ke sekolah untuk dimakan bersama rakan-rakan semasa rehat.", soalan: "Kenal pasti dan tuliskan satu isi tersurat daripada petikan di atas.", jawapanBetul: "roti bakar", jawapanLengkap: "Adili membawa bekal roti bakar ke sekolah", petunjuk: ["Makanan berkarbohidrat yang dibuat daripada tepung dan dibakar.", "Cari perkataan selepas 'membawa bekal...'."], highlightPerkataan: "roti bakar" },
+            { id: 10, jenis: "isi_tempat_kosong", tajuk: "Membantu Ibu", teks: "Hana membantu ibunya menyapu sampah di ruang tamu rumah mereka menggunakan penyapu lidi.", soalan: "Kenal pasti dan tuliskan satu isi tersurat daripada petikan di atas.", jawapanBetul: "ruang tamu", jawapanLengkap: "Hana menyapu sampah di ruang tamu", petunjuk: ["Sebuah kawasan di dalam rumah tempat keluarga berkumpul.", "Sila cari perkataan selepas 'menyapu sampah di...'."], highlightPerkataan: "ruang tamu" }
+        ];
+
+        const SOALAN_TERSIRAT = [
+            { id: 1, jenis: "objektif", tajuk: "Aktiviti Menjaga Kesihatan", teks: "Ali sentiasa memakai pelitup muka dan kerap mencuci tangan dengan sabun semasa berada di sekolah.", soalan: "Mengapakah Ali berbuat demikian?", jawapanBetul: "Ali mahu mengelak daripada terkena jangkitan penyakit.", jawapanLengkap: "Ali memakai pelitup muka dan kerap mencuci tangan kerana mahu mengelak daripada terkena jangkitan penyakit", pilihan: ["Ali mahu mengelak daripada terkena jangkitan penyakit.", "Ali suka bermain air sabun bersama kawan-kawan.", "Ali mahu dipuji oleh cikgu di dalam kelas."], kluMisteri: ["Klu 😷: Memakai pelitup muka menghalang kuman masuk ke hidung.", "Klu 🧼: Sabun membunuh kuman berbahaya di tangan.", "Klu 🦠: Mengurangkan risiko jangkitan virus kepada kawan-kawan.", "Klu 🛡️: Langkah berjaga-jaga ini bertindak sebagai perisai pelindung diri.", "Kesimpulan: Ali mahu dirinya sentiasa sihat dan selamat!"], penjelasan: "Sebab memakai pelitup muka dan cuci tangan adalah untuk melindungi diri daripada kuman penyakit!" },
+            { id: 2, jenis: "objektif", tajuk: "Sikap Rajin Mei Ling", teks: "Mei Ling mengulang kaji pelajaran setiap malam walaupun peperiksaan lambat lagi.", soalan: "Apakah perkara tersirat tentang sikap Mei Ling?", jawapanBetul: "Mei Ling seorang yang rajin dan mahu berjaya.", jawapanLengkap: "Perkara tersirat tentang Mei Ling ialah Mei Ling seorang yang rajin dan mahu berjaya", pilihan: ["Mei Ling seorang yang rajin and mahu berjaya.", "Mei Ling tidak mempunyai televisyen di rumahnya.", "Mei Ling takut dimarahi oleh ibunya setiap malam."], kluMisteri: ["Klu 📚: Belajar setiap malam menunjukkan sikap konsisten.", "Klu 🎯: Belajar awal membuatkan kita lebih bersedia.", "Klu ⏰: Menguruskan masa dengan bijak supaya tidak kelam-kabut.", "Klu 🏆: Orang yang rajin pasti akan menuai hasil yang cemerlang.", "Kesimpulan: Usaha keras menunjukkan dia mahukan kejayaan!"], penjelasan: "Membaca buku setiap malam membuktikan sikap rajin demi masa depan yang cerah!" },
+            { id: 3, jenis: "objektif", tajuk: "Sikap Suka Membantu", teks: "Apabila melihat nenek membawa barang yang banyak, Ahmad segera menolong memegang beg nenek.", soalan: "Apakah sifat terpuji Ahmad?", jawapanBetul: "Ahmad seorang anak yang suka menolong orang tua.", jawapanLengkap: "Sifat terpuji Ahmad ialah Ahmad suka menolong orang tua yang membawa barang berat", pilihan: ["Ahmad mahukan upah duit daripada nenek itu.", "Ahmad seorang anak yang suka menolong orang tua.", "Ahmad mahu barang di dalam beg itu menjadi miliknya."], kluMisteri: ["Klu 🎒: Barang nenek berat dan nenek sudah tua.", "Klu 🤝: Ahmad bertindak pantas tanpa diminta.", "Klu ❤️: Simpati dan kasihan melihat orang yang lebih tua kesusahan.", "Klu 🌟: Berbuat baik akan disayangi oleh masyarakat.", "Kesimpulan: Membantu orang tua adalah amalan mulia!"], penjelasan: "Tindakan menolong memegang barang membuktikan keikhlasan diri dan hormat." },
+            { id: 4, jenis: "objektif", tajuk: "Penjimatan Air", teks: "Siva menutup paip air dengan ketat semasa menggosok gigi di bilik mandi.", soalan: "Mengapakah Siva menutup paip air semasa menggosok gigi?", jawapanBetul: "Siva mahu menjimatkan air dan mengelak pembaziran.", jawapanLengkap: "Siva menutup paip air kerana mahu menjimatkan air dan mengelak pembaziran", pilihan: ["Siva takut dimarahi oleh bapanya jika bil air mahal.", "Siva bimbang air melimpah keluar dari singki.", "Siva mahu menjimatkan air dan mengelak pembaziran."], kluMisteri: ["Klu 💧: Air mengalir berterusan jika paip dibiarkan terbuka.", "Klu 🪙: Membazir air bermaksud membazir wang keluarga.", "Klu 🌍: Menjimatkan sumber air bersih sangat penting untuk alam sekitar.", "Klu 🚰: Tutup paip apabila tidak digunakan adalah tindakan bijak.", "Kesimpulan: Siva mahu menjimatkan air dan mengelakkan pembaziran."], penjelasan: "Amalan menutup paip air semasa menggosok gigi dapat mengurangkan pembaziran air bersih." },
+            { id: 5, jenis: "isi_tempat_kosong", tajuk: "Kebersihan Kelas", teks: "Murid Tahun 2 Gemilang bekerjasama membersihkan tingkap dan menyapu lantai selepas tamat kelas.", soalan: "Nyatakan idea tersirat bagi situasi di atas.", jawapanBetul: "bersih dan kemas", jawapanLengkap: "Sikap bekerjasama ini akan menjadikan kelas mereka kelihatan bersih dan kemas", kluMisteri: ["Klu 🧹: Menyapu lantai menghilangkan kotoran dan habuk.", "Klu 🪟: Tingkap dilap supaya kelihatan berkilat dan jernih.", "Klu 🗑️: Membuang sampah memastikan tiada bau busuk di dalam kelas.", "Klu 🤝: Bekerjasama menjadikan kerja yang berat lebih ringan dan cepat.", "Kesimpulan: Kelas akan menjadi sangat selesa, bersih dan kemas!"], penjelasan: "Kelas yang disapu pasti kelihatan bersih dan kemas untuk belajar." },
+            { id: 6, jenis: "isi_tempat_kosong", tajuk: "Pemakanan Seimbang", teks: "Zaim makan sayur-sayuran hijau, buah-buahan, dan minum air masak secukupnya setiap hari.", soalan: "Nyatakan idea tersirat bagi situasi di atas.", jawapanBetul: "sihat dan kuat", jawapanLengkap: "Zaim mengamalkan pemakanan seimbang supaya badannya menjadi sihat dan kuat", kluMisteri: ["Klu 🥕: Sayur-sayuran kaya dengan vitamin untuk melawan penyakit.", "Klu 🥛: Air masak melancarkan sistem penghadaman badan.", "Klu 🍎: Buah-buahan memberi tenaga semula jadi yang berpanjangan.", "Klu 🛡️: Sistem imunisasi badan menjadi kebal daripada jangkitan kuman.", "Kesimpulan: Pemakanan berkhasiat menjadikan badan sihat dan kuat!"], penjelasan: "Makanan seimbang membekalkan zat untuk tubuh sihat dan kuat." },
+            { id: 7, jenis: "isi_tempat_kosong", tajuk: "Keselamatan di Jalan Raya", teks: "Kamil memakai topi keledar dengan kemas sebelum membonceng motosikal bapanya ke kedai.", soalan: "Nyatakan idea tersirat bagi situasi di atas.", jawapanBetul: "keselamatan diri", jawapanLengkap: "Kamil memakai topi keledar demi menjaga keselamatan diri di jalan raya", kluMisteri: ["Klu 🪖: Topi keledar adalah perisai utama untuk melindungi kepala.", "Klu ⚠️: Kemalangan boleh berlaku tanpa diduga di jalan raya.", "Klu 🏍️: Membonceng motosikal lebih terdedah kepada risiko kecederaan.", "Klu 👮: Memakai topi keledar juga bermaksud mematuhi undang-undang.", "Kesimpulan: Keselamatan diri adalah perkara yang paling utama!"], penjelasan: "Topi keledar dipakai untuk melindung kepala demi keselamatan diri." },
+            { id: 8, jenis: "isi_tempat_kosong", tajuk: "Menyimpan Wang", teks: "Setiap hari, Maryam memasukkan baki wang sakunya ke dalam tabung ayamnya.", soalan: "Nyatakan idea tersirat bagi situasi di atas.", jawapanBetul: "berjimat cermat", jawapanLengkap: "Sifat Maryam memasukkan baki wang saku ke dalam tabung menunjukkan dia suka berjimat cermat", kluMisteri: ["Klu 🪙: Duit saku yang lebih tidak dibelanjakan secara boros.", "Klu 🏺: Tabung menyimpan wang sedikit demi sedikit untuk masa depan.", "Klu 💰: Wang simpanan ini berguna sewaktu kecemasan.", "Klu 📈: Sedikit-sedikit, lama-lama menjadi bukit.", "Kesimpulan: Menyimpan wang menunjukkan sikap berjimat cermat!"], penjelasan: "Amalan menabung sejak kecil mencerminkan sikap berjimat cermat." },
+            { id: 9, jenis: "isi_tempat_kosong", tajuk: "Sayangi Haiwan", teks: "Rina menyediakan tempat tidur yang selesa dan makanan untuk kucing jalanan yang dikutipnya.", soalan: "Nyatakan idea tersirat bagi situasi di atas.", jawapanBetul: "penyayang", jawapanLengkap: "Tindakan Rina menyediakan makanan untuk kucing jalanan menunjukkan dia seorang yang sangat penyayang", kluMisteri: ["Klu 🐱: Kucing jalanan sering kelaparan dan kesejukan.", "Klu 🏠: Tempat tidur yang selesa memberi perlindungan kepada haiwan.", "Klu ❤️: Mempunyai rasa simpati yang tinggi terhadap makhluk bernyawa.", "Klu 🌟: Tuhan menyayangi manusia yang berbuat baik kepada haiwan.", "Kesimpulan: Menjaga haiwan terbiar dinamakan sikap penyayang!"], penjelasan: "Mengasihi haiwan terbiar menunjukkan kelembutan hati dan sifat penyayang." },
+            { id: 10, jenis: "isi_tempat_kosong", tajuk: "Menghormati Guru", teks: "Apabila berselisih dengan Cikgu Aminah, Danial akan tunduk dan memberi salam dengan sopan.", soalan: "Nyatakan idea tersirat bagi situasi di atas.", jawapanBetul: "akhlak mulia", jawapanLengkap: "Perlakuan Danial memberi salam dengan sopan membuktikan dia mempunyai akhlak mulia", kluMisteri: ["Klu 🤝: Memberi salam adalah tanda sapaan dan hormat.", "Klu 🙇: Menundukkan badan menunjukkan kesantunan yang tinggi.", "Klu 🗣️: Menjaga tingkah laku apabila berhadapan dengan orang yang lebih tua.", "Klu 👨‍🏫: Guru merupakan pendidik yang banyak berjasa di sekolah.", "Kesimpulan: Murid yang menghormati guru memiliki akhlak mulia!"], penjelasan: "Tunduk dan salam mencerminkan adab sopan dan akhlak mulia." }
+        ];
+
+        const ITEMS_KEDAI = [
+            { id: 'beliung_besi', nama: 'Beliung Besi', ikon: '⛏️', harga: 25, jenis: 'emeralds', huraian: 'Alat penting untuk melombong lebih pantas. (+10% Bonus XP)' },
+            { id: 'beliung_berlian', nama: 'Beliung Berlian', ikon: '💎⛏️', harga: 60, jenis: 'emeralds', huraian: 'Alat paling berkuasa di alam galian! (+25% Bonus XP)' },
+            { id: 'topi_emas', nama: 'Topi Keledar Emas', ikon: '🪖', harga: 4, jenis: 'berlian', huraian: 'Pelindung kepala berkilau untuk gaya premium.' },
+            { id: 'serigala_jinak', nama: 'Serigala Jinak', ikon: '🐺', harga: 6, jenis: 'berlian', huraian: 'Peneman setia ketika menggali gua tersirat.' },
+        ];
+
+        let namaMurid = 'PENGEMBARA';
+        let avatarDipilih = '👦';
+        
+        let emeralds = 15; let xp = 50; let berlian = 2; let markahTotal = 0; let tahapLvl = 1;
+        let currentScreen = 'screen-landing'; let sfxMuted = false; let inventory = []; let lencana = [];
+
+        let latTersuratIdx = 0; let skorTersurat = []; let latTersuratHint = 0; let latTersuratHighlight = false; let tsStatus = null;
+        let latTersiratIdx = 0; let skorTersirat = []; let latTersiratKlus = [false, false, false, false, false]; let tsiStatus = null;
+
+        let pesanKenyalang = [{ pengirim: 'kenyalang', teks: 'Selamat datang! Saya Burung Kenyalang, rakan pintar anda. Adakah anda mempunyai sebarang soalan tentang Bahasa Melayu atau permainan ini?' }];
+        let sedangMemuatKenyalang = false;
+
+        const mgData = [
+            { sit: "Siti menutup suis lampu apabila keluar dari bilik.", stat: "Siti mahu menjimatkan penggunaan elektrik.", ans: "tersirat" },
+            { sit: "Kucing itu sedang tidur di bawah meja yang berwarna coklat.", stat: "Meja itu berwarna coklat.", ans: "tersurat" },
+            { sit: "Ali sentiasa menyiapkan kerja sekolahnya tepat pada masa.", stat: "Ali seorang murid yang berdisiplin.", ans: "tersirat" },
+            { sit: "Buah epal di atas meja itu telah dimakan separuh.", stat: "Sebahagian buah epal itu telah dimakan.", ans: "tersurat" },
+            { sit: "Ahmad membawa payung sebelum keluar rumah kerana melihat awan mendung.", stat: "Ahmad tidak mahu kebasahan jika hujan turun.", ans: "tersirat" }
+        ];
+        let mgIndex = 0; 
+        let mgScore = 0;
+
+        function loadMiniGame() {
+            if(mgIndex >= mgData.length) {
+                document.getElementById('mg-feedback').innerHTML = "<span class='text-green-400 font-bold drop-shadow-md text-3xl'>PORTAL TERBUKA! +50 XP</span>";
+                updateHUD(10, 50, 0, 0); 
+                playSound('portal');
+                setTimeout(() => {
+                    document.getElementById('tamat-desc').innerText = "Zon 3: Ujian Portal";
+                    document.getElementById('screen-latihan-tamat').classList.remove('hidden-screen');
+                }, 2000);
+                return;
+            }
+            const data = mgData[mgIndex];
+            document.getElementById('mg-situation').innerText = data.sit;
+            document.getElementById('mg-statement').innerText = data.stat;
+            document.getElementById('mg-feedback').innerHTML = "";
+            document.getElementById('mg-score').innerText = mgScore;
+        }
+
+        // Semakan Levenshtein Distance
+        function kiraJarakLevenshtein(a, b) {
+            if (a.length === 0) return b.length;
+            if (b.length === 0) return a.length;
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1));
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function semakJawapan(jawapanDitaip, jawapanBetulKunci) {
+            const bersihkanTeks = (t) => t.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, " ").replace(/\s{2,}/g, " ").trim().toLowerCase();
+            const ditaip = bersihkanTeks(jawapanDitaip);
+            const kunci = bersihkanTeks(jawapanBetulKunci);
+
+            if (ditaip === "") return 'salah';
+            if (ditaip.includes(kunci)) {
+                if (ditaip.split(/\s+/).length >= 4) return 'betul_2_markah';
+                else return 'betul_1_markah';
+            }
+
+            const ditaipWords = ditaip.split(/\s+/);
+            const kunciWords = kunci.split(/\s+/);
+            let typoCount = 0;
+            let exactMatchCount = 0;
+
+            for (let kw of kunciWords) {
+                let foundMatch = false; let foundTypo = false;
+                for (let dw of ditaipWords) {
+                    if (kw === dw) { foundMatch = true; break; }
+                    const dist = kiraJarakLevenshtein(kw, dw);
+                    if (dist > 0 && dist <= 2 && kw.length > 3) foundTypo = true;
+                    else if (dist === 1 && kw.length <= 3) foundTypo = true;
+                }
+                if (foundMatch) exactMatchCount++;
+                else if (foundTypo) typoCount++;
+            }
+
+            if (typoCount > 0 && (exactMatchCount + typoCount) >= Math.ceil(kunciWords.length / 2)) return 'ejaan_salah';
+            if (kunciWords.length === 1 && ditaipWords.length === 1) {
+                const dist = kiraJarakLevenshtein(kunci, ditaip);
+                if (dist > 0 && dist <= 3) return 'ejaan_salah';
+            }
+            return 'salah';
+        }
+
+        /* =========================================================================
+           AUDIO & TTS 
+           ========================================================================= */
+        let audioCtx;
+        function initAudio() {
+            if (audioCtx) return; 
+            try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { }
+        }
+
+        function playSound(type) {
+            if(sfxMuted && type !== 'click') return; 
+            initAudio(); if(!audioCtx) return;
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.frequency.setValueAtTime(440, now); gain.gain.setValueAtTime(0.08, now); osc.start(now); osc.stop(now + 0.08);
+            } else if (type === 'betul_penuh' || type === 'win') {
+                osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.1); 
+                osc.frequency.setValueAtTime(783.99, now + 0.2); osc.frequency.setValueAtTime(1046.50, now + 0.3); 
+                gain.gain.setValueAtTime(0.12, now); osc.start(now); osc.stop(now + 0.45);
+            } else if (type === 'betul_separa' || type === 'bell') {
+                osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.15); 
+                gain.gain.setValueAtTime(0.1, now); osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'salah' || type === 'error') {
+                osc.frequency.setValueAtTime(180, now); osc.frequency.setValueAtTime(120, now + 0.12);
+                gain.gain.setValueAtTime(0.15, now); osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'gali') {
+                osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(60, now + 0.18);
+                gain.gain.setValueAtTime(0.12, now); osc.start(now); osc.stop(now + 0.2);
+            } else if (type === 'level_up' || type === 'portal') {
+                [330, 392, 659, 784, 987, 1318].forEach((f, i) => {
+                    const o = audioCtx.createOscillator(); const g = audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
+                    o.frequency.setValueAtTime(f, now + i * 0.08); g.gain.setValueAtTime(0.08, now + i * 0.08);
+                    o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.15);
+                });
+            } else if (type === 'beli') {
+                osc.frequency.setValueAtTime(587.33, now); osc.frequency.setValueAtTime(880, now + 0.1); 
+                gain.gain.setValueAtTime(0.1, now); osc.start(now); osc.stop(now + 0.25);
+            }
+        }
+
+        function playTTS(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); 
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ms-MY'; utterance.rate = 0.95; utterance.pitch = 1.1;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function toggleSFX(e) {
+            e.stopPropagation(); sfxMuted = !sfxMuted;
+            const icon = document.getElementById('audio-icon');
+            if(sfxMuted) { icon.className = 'fas fa-volume-mute text-xl text-red-400'; } 
+            else { icon.className = 'fas fa-volume-up text-xl text-green-400'; playSound('click'); }
+            createParticles(e.clientX, e.clientY, '#FFF', 5);
+        }
+
+        /* =========================================================================
+           SISTEM UI & NAVIGASI PENGEMBARAAN (GABUNGAN)
+           ========================================================================= */
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('button, .mc-btn, .cursor-pointer');
+            if (btn && btn.id !== 'audio-toggle') {
+                createParticles(e.clientX, e.clientY, '#FFFFFF', 8);
+                if(!btn.hasAttribute('onclick') || (!btn.getAttribute('onclick').includes('checkPortal') && !btn.getAttribute('onclick').includes('playTTS'))) {
+                    playSound('click'); 
+                }
+            }
+        });
+
+        function botSay(text) {
+            const el = document.getElementById('minebot-msg-utama');
+            if(el) { el.innerText = text; el.style.opacity = '0'; setTimeout(() => el.style.opacity = '1', 100); }
+        }
+
+        function navTo(targetId) {
+            window.speechSynthesis.cancel();
+            
+            // Permulaan Mini Game automatik jika masuk ke skrin minigame
+            if(targetId === 'screen-minigame') {
+                mgIndex = 0;
+                mgScore = 0;
+                loadMiniGame();
+            }
+
+            const currentEl = document.getElementById(currentScreen);
+            const targetEl = document.getElementById(targetId);
+
+            if (!currentEl || !targetEl) return;
+
+            currentEl.style.opacity = '0';
+            currentEl.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                currentEl.classList.add('hidden-screen');
+                currentEl.style.opacity = '1';
+                currentEl.style.transform = 'scale(1)';
+                
+                targetEl.classList.remove('hidden-screen');
+                targetEl.style.opacity = '0';
+                targetEl.style.transform = 'scale(1.05)';
+                
+                void targetEl.offsetWidth; 
+                
+                targetEl.style.transition = 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                targetEl.style.opacity = '1';
+                targetEl.style.transform = 'scale(1)';
+                
+                currentScreen = targetId;
+                
+                // Urus HUD & Latar Belakang Epik
+                const groundLayer = document.getElementById('ground-layer');
+                if(targetId === 'screen-landing') {
+                    document.getElementById('hud').classList.add('hidden-screen');
+                    botSay("Hai Pengembara! Mari cari isi tersurat dan gali isi tersirat bersama saya!");
+                    document.body.style.background = '#78A7FF'; groundLayer.style.display = 'block';
+                } else if(targetId.includes('latihan')) {
+                    document.getElementById('hud').classList.remove('hidden-screen');
+                    document.getElementById('hud-markah').style.display = 'flex';
+                    // Gaya background Latihan
+                    document.body.style.background = 'linear-gradient(to bottom, #1c120c, #3a2512, #120a03)';
+                    groundLayer.style.display = 'none';
+                    if(targetId === 'screen-latihan-dash') {
+                        botSay(`Hebat, ${namaMurid}! Sekarang kita berada di Dashboard galian.`);
+                        renderKenyalangChat();
+                        updateShopUI(); // update inventory
+                    }
+                } else {
+                    document.getElementById('hud').classList.remove('hidden-screen');
+                    document.getElementById('hud-markah').style.display = 'none';
+                    document.body.style.background = '#78A7FF'; groundLayer.style.display = 'block';
+                    if(targetId === 'screen-kedai') updateShopUI();
+                }
+
+                window.scrollTo(0,0);
+            }, 300);
+        }
+
+        function pilihAvatar(avatarEmoji) {
+            playSound('click'); avatarDipilih = avatarEmoji;
+            const avatars = document.querySelectorAll('.avatar-pil');
+            avatars.forEach(av => {
+                if(av.innerText === avatarEmoji) {
+                    av.className = "avatar-pil cursor-pointer w-20 h-20 bg-[#166534] border-4 border-[#34D399] rounded-2xl flex items-center justify-center text-5xl shadow-[0_0_15px_#34D399] transform transition hover:-translate-y-2";
+                } else {
+                    av.className = "avatar-pil cursor-pointer w-20 h-20 bg-black/40 border-4 border-white/20 rounded-2xl flex items-center justify-center text-5xl opacity-60 transform transition hover:-translate-y-2 hover:opacity-100 hover:border-white/50";
+                }
+            });
+        }
+
+        function simpanProfilDanMula() {
+            playSound('win');
+            const namaInput = document.getElementById('input-nama-murid').value.trim();
+            namaMurid = namaInput !== '' ? namaInput.toUpperCase() : 'PENGEMBARA';
+            
+            // Kemas kini DOM Dashboard
+            document.getElementById('dash-nama').innerText = namaMurid;
+            
+            // Set Avatar
+            const dashAvatar = document.getElementById('dash-avatar');
+            dashAvatar.innerHTML = `${avatarDipilih}<div class="absolute -bottom-3 -right-3 bg-[#F59E0B] text-white font-pixel text-[10px] px-2 py-1 rounded-full border-2 border-white shadow-lg">LV <span id="dash-lvl">${tahapLvl}</span></div>`;
+
+            navTo('screen-latihan-dash');
+        }
+
+        function updateHUD(em, xpAmt, br, mrk, x, y) {
+            emeralds += em; xp += xpAmt; berlian += br; markahTotal += mrk;
+            document.getElementById('emerald-count').innerText = emeralds;
+            document.getElementById('xp-count').innerText = xp;
+            document.getElementById('berlian-count').innerText = berlian;
+            document.getElementById('markah-count').innerText = markahTotal;
+            
+            // Dashboard Latihan HUD
+            const dLvl = document.getElementById('dash-lvl');
+            if(dLvl) {
+                document.getElementById('dash-markah').innerText = markahTotal;
+                const percentXP = Math.min(((xp % 100) / 100) * 100, 100);
+                document.getElementById('dash-xp-bar').style.width = percentXP + '%';
+                document.getElementById('dash-xp-text').innerText = `${xp % 100} / 100 XP`;
+            }
+
+            const lvl = Math.floor(xp / 100) + 1;
+            if(lvl > tahapLvl) {
+                tahapLvl = lvl;
+                if(dLvl) dLvl.innerText = tahapLvl;
+                playSound('level_up');
+                botSay(`TAHNIAH! Anda naik ke Level ${tahapLvl}! 🎉`);
+            }
+
+            if(x && y) createParticles(x, y, '#55FF55', 15);
+        }
+
+        function calcXPBonus(base) {
+            let mult = 1;
+            if(inventory.includes('beliung_berlian')) mult = 1.25;
+            else if(inventory.includes('beliung_besi')) mult = 1.1;
+            return Math.round(base * mult);
+        }
+
+        /* =========================================================================
+           PARTICLE EFFECTS GENERATOR
+           ========================================================================= */
+        function createParticles(x, y, color, count) {
+            const container = document.getElementById('ambient-particles');
+            if (!container) return;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle font-pixel text-xl select-none';
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                p.style.color = color;
+                
+                // Random assets
+                const assets = ['✨', '❇️', '⭐', '💎', '🟢', '🟫'];
+                p.innerText = assets[Math.floor(Math.random() * assets.length)];
+                
+                const tx = (Math.random() - 0.5) * 200;
+                const ty = (Math.random() - 0.5) * 200 - 50;
+                
+                p.style.setProperty('--tx', tx + 'px');
+                p.style.setProperty('--ty', ty + 'px');
+                p.style.animation = 'burst 1s cubic-bezier(0.1, 0.8, 0.3, 1) forwards';
+                
+                container.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        /* --- PORTAL MINI GAME (ZON 3) --- */
+        function checkPortal(e, choice) {
+            e.stopPropagation();
+            const rect = e.currentTarget.getBoundingClientRect();
+            const correct = mgData[mgIndex].ans;
+            const feedbackDiv = document.getElementById('mg-feedback');
+            
+            if(choice === correct) {
+                playSound('win'); 
+                updateHUD(2, 10, 0, 0, rect.left + rect.width/2, rect.top);
+                // Menulis mesej jawapan betul secara jelas
+                feedbackDiv.innerHTML = `<span class='text-green-400 font-pixel text-xl bg-white bg-opacity-95 px-4 py-2 border-4 border-green-500 rounded shadow-md animate-bounce inline-block'>⭐ JAWAPAN BETUL! (${correct.toUpperCase()}) ⭐</span>`;
+                mgScore++;
+            } else {
+                playSound('error'); 
+                // Memaparkan mesej salah berserta jawapan sebenar
+                feedbackDiv.innerHTML = `<span class='text-red-500 font-pixel text-xl bg-white bg-opacity-95 px-4 py-2 border-4 border-red-500 rounded shadow-md animate-pulse inline-block'>❌ SALAH! (Jawapan Betul: ${correct.toUpperCase()}) 💥</span>`;
+            }
+            
+            mgIndex++;
+            document.getElementById('mg-score').innerText = mgScore;
+            
+            const portals = document.querySelectorAll('#screen-minigame .cursor-pointer');
+            portals.forEach(p => p.removeAttribute('onclick'));
+            
+            setTimeout(() => {
+                portals[0].setAttribute('onclick', "checkPortal(event, 'tersurat')");
+                portals[1].setAttribute('onclick', "checkPortal(event, 'tersirat')");
+                loadMiniGame();
+            }, 2000);
+        }
+
+        /* =========================================================================
+           LOGIK LATIHAN: LOMBONG TERSURAT (GAYA REACT)
+           ========================================================================= */
+        function formatHighlight(teks, kataKunci, aktif) {
+            if(!aktif || !kataKunci) return teks;
+            const regex = new RegExp(`(${kataKunci})`, 'gi');
+            return teks.replace(regex, `<span class="text-highlight">👉 $1</span>`);
+        }
+
+        function mulaTersurat() { navTo('screen-latihan-tersurat'); loadSoalanTersurat(); botSay("Selamat datang ke Lombong Tersurat! Sila bina jawapan lengkap."); }
+
+        function loadSoalanTersurat() {
+            if(latTersuratIdx >= SOALAN_TERSURAT.length) { showKemenangan('Lombong Tersurat'); return; }
+            
+            const s = SOALAN_TERSURAT[latTersuratIdx];
+            document.getElementById('ts-num').innerText = latTersuratIdx + 1;
+            document.getElementById('ts-jenis-label').innerText = s.jenis === 'objektif' ? 'PILIHAN OBJEKTIF' : 'TULIS JAWAPAN';
+            document.getElementById('ts-tajuk').innerHTML = `<span>📜</span> ${s.tajuk}`;
+            document.getElementById('ts-teks').innerHTML = formatHighlight(s.teks, s.highlightPerkataan, latTersuratHighlight);
+            document.getElementById('ts-soalan').innerText = s.soalan;
+            
+            // Reset UI
+            document.getElementById('ts-obj-container').style.display = 'none';
+            document.getElementById('ts-sub-container').style.display = 'none';
+            document.getElementById('ts-feedback').classList.add('hidden');
+            document.getElementById('ts-ralat').classList.add('hidden');
+            document.getElementById('ts-pembetulan-container').classList.add('hidden');
+            document.getElementById('ts-input').value = '';
+            document.getElementById('ts-input').disabled = false;
+            document.getElementById('ts-btn-semak').disabled = false;
+            document.getElementById('ts-blok').classList.remove('hidden');
+            document.getElementById('ts-blok-pecah').classList.add('hidden');
+            
+            // Hints
+            document.getElementById('ts-hint-count').innerText = latTersuratHint;
+            if(latTersuratHint > 0) {
+                document.getElementById('ts-hint-box').classList.remove('hidden');
+                document.getElementById('ts-hint-text').innerText = `"${s.petunjuk[latTersuratHint-1]}"`;
+            } else {
+                document.getElementById('ts-hint-box').classList.add('hidden');
+            }
+
+            if(s.jenis === 'objektif') {
+                document.getElementById('ts-obj-container').style.display = 'grid';
+                for(let i=0; i<3; i++) {
+                    const btn = document.getElementById(`ts-obj-${i}`);
+                    btn.innerHTML = `<div class="flex-1 flex items-start gap-4"><div class="text-xs font-black px-2 py-1 rounded-lg shrink-0 mt-0.5 bg-[#3B2416] text-[#F59E0B] border border-[#F59E0B]/50">PILIHAN ${i+1}</div><span>${s.pilihan[i]}</span></div>
+                                     <div onclick="event.stopPropagation(); playSound('click'); playTTS('${s.pilihan[i].replace(/'/g, "\\'")}')" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] p-2 rounded-lg shrink-0 border-b-4 border-[#b45309] active:translate-y-1 ml-3" title="Dengar Pilihan"><i class="fas fa-volume-up"></i></div>`;
+                    btn.className = "p-5 rounded-2xl border-2 text-lg font-pixel-text text-left flex items-center justify-between bg-black/60 border-white/20 text-gray-200 hover:bg-black/80 hover:border-white/40 transition-all cursor-pointer";
+                    btn.onclick = () => semakTersuratObjektif(i);
+                }
+            } else {
+                document.getElementById('ts-sub-container').style.display = 'block';
+            }
+            
+            document.getElementById('dash-prog-tersurat').innerText = skorTersurat.length;
+        }
+
+        function getHintTersurat() {
+            playSound('bell');
+            if(latTersuratHint < 3) {
+                latTersuratHint++;
+                if(latTersuratHint >= 2) latTersuratHighlight = true;
+                loadSoalanTersurat();
+                botSay(`Klu dijumpai: ${SOALAN_TERSURAT[latTersuratIdx].petunjuk[latTersuratHint-1]}`);
+                playTTS(SOALAN_TERSURAT[latTersuratIdx].petunjuk[latTersuratHint-1]);
+            }
+        }
+
+        function semakTersuratObjektif(idx) {
+            const s = SOALAN_TERSURAT[latTersuratIdx];
+            const jawapanPil = s.pilihan[idx];
+            
+            if(jawapanPil === s.jawapanBetul) {
+                const btn = document.getElementById(`ts-obj-${idx}`);
+                btn.className = "p-5 rounded-2xl border-2 text-lg font-pixel-text text-left flex items-center justify-between bg-[#10b981] border-[#34D399] text-white shadow-[0_0_15px_#34D399]";
+                btn.querySelector('div>div').className = "text-xs font-black px-2 py-1 rounded-lg shrink-0 mt-0.5 bg-white text-[#10b981]";
+                tsStatus = 'betul_2_markah';
+                showTersuratFeedback();
+            } else {
+                document.getElementById(`ts-obj-${idx}`).classList.replace('bg-black/60', 'bg-red-900');
+                document.getElementById(`ts-obj-${idx}`).classList.replace('border-white/20', 'border-red-500');
+                playSound('error');
+                botSay("Kurang tepat. Cuba baca pembayang.");
+                setTimeout(() => {
+                    document.getElementById(`ts-obj-${idx}`).classList.replace('bg-red-900', 'bg-black/60');
+                    document.getElementById(`ts-obj-${idx}`).classList.replace('border-red-500', 'border-white/20');
+                }, 1500);
+            }
+        }
+
+        function semakTersuratSubjektif() {
+            const input = document.getElementById('ts-input').value;
+            if(!input.trim()) return;
+            const s = SOALAN_TERSURAT[latTersuratIdx];
+            const status = semakJawapan(input, s.jawapanBetul);
+
+            document.getElementById('ts-ralat').classList.add('hidden');
+
+            if(status === 'ejaan_salah') {
+                playSound('salah');
+                document.getElementById('ts-ralat').classList.remove('hidden');
+                document.getElementById('ts-ralat-klu').innerText = s.jawapanBetul;
+                botSay("Alamak! Ada kesilapan ejaan. Sila betulkan ejaan anda.");
+                playTTS("Terdapat kesilapan ejaan. Sila betulkan.");
+            } else if (status === 'salah') {
+                playSound('salah');
+                botSay("Kurang tepat. Cuba baca pembayang.");
+                getHintTersurat();
+            } else {
+                tsStatus = status;
+                document.getElementById('ts-input').disabled = true;
+                document.getElementById('ts-btn-semak').disabled = true;
+                showTersuratFeedback();
+            }
+        }
+
+        function showTersuratFeedback() {
+            document.getElementById('ts-feedback').classList.remove('hidden');
+            const box = document.getElementById('ts-feedback-box');
+            const icon = document.getElementById('ts-feedback-icon');
+            const title = document.getElementById('ts-feedback-title');
+            const desc = document.getElementById('ts-feedback-desc');
+            const btnNext = document.getElementById('ts-btn-next');
+            const contPembetulan = document.getElementById('ts-pembetulan-container');
+            const s = SOALAN_TERSURAT[latTersuratIdx];
+
+            contPembetulan.classList.add('hidden');
+            btnNext.style.display = 'none';
+
+            if(tsStatus === 'betul_2_markah') {
+                playSound('betul_penuh');
+                box.className = "p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#064e3b] border-[#34D399] shadow-[0_0_30px_rgba(52,211,153,0.4)]";
+                icon.innerText = '👑'; title.innerText = 'CEMERLANG! 2 MARKAH PENUH'; title.className = 'block text-2xl font-pixel text-green-300 mb-1';
+                desc.innerText = 'Bagus! Anda berjaya menulis jawapan yang sangat lengkap dan tepat.';
+                btnNext.style.display = 'block';
+                updateHUD(20, calcXPBonus(50), 2, 2);
+                
+                if(!skorTersurat.includes(s.id)) skorTersurat.push(s.id);
+                document.getElementById('dash-prog-tersurat').innerText = skorTersurat.length;
+                document.getElementById('ts-blok').classList.add('hidden');
+                document.getElementById('ts-blok-pecah').classList.remove('hidden');
+                botSay("Syabas! Jawapan ditulis dengan ayat penuh yang lengkap! 2 Markah penuh!");
+                if(skorTersurat.length === SOALAN_TERSURAT.length && !lencana.includes('Pakar Tersurat')) lencana.push('Pakar Tersurat');
+            } else if (tsStatus === 'betul_1_markah') {
+                playSound('betul_separa');
+                box.className = "p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#451a03] border-[#F59E0B]";
+                icon.innerText = '💎'; title.innerText = 'TAHNIAH! 1 MARKAH DIPEROLEH'; title.className = 'block text-2xl font-pixel text-yellow-300 mb-1';
+                desc.innerText = 'Kata kunci betul, tetapi bukan dalam ayat penuh. Sila lengkapkan pembetulan galian terlebih dahulu!';
+                contPembetulan.classList.remove('hidden');
+                document.getElementById('ts-pembetulan-contoh').innerText = s.jawapanLengkap;
+                document.getElementById('ts-input-pembetulan').value = '';
+                updateHUD(10, calcXPBonus(25), 1, 1);
+                if(!skorTersurat.includes(s.id)) skorTersurat.push(s.id);
+                botSay("Betul! Anda mendapat 1 markah. Salin ayat penuh di bawah untuk dapat markah penuh dan butang seterusnya.");
+            }
+        }
+
+        function semakTersuratPembetulan() {
+            const input = document.getElementById('ts-input-pembetulan').value;
+            const s = SOALAN_TERSURAT[latTersuratIdx];
+            const status = semakJawapan(input, s.jawapanBetul);
+            
+            document.getElementById('ts-ralat').classList.add('hidden'); // Clear ralat
+            if(status === 'ejaan_salah') {
+                playSound('salah');
+                botSay("Ejaan salah di pembetulan. Sila semak.");
+            } else if(status === 'betul_2_markah' || (status === 'betul_1_markah' && input.split(/\s+/).length >= 4)) {
+                playSound('betul_penuh');
+                document.getElementById('ts-pembetulan-container').classList.add('hidden');
+                document.getElementById('ts-btn-next').style.display = 'block';
+                updateHUD(10, calcXPBonus(25), 1, 1);
+                
+                document.getElementById('ts-feedback-box').className = "p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#064e3b] border-[#34D399] shadow-[0_0_30px_rgba(52,211,153,0.4)]";
+                document.getElementById('ts-feedback-icon').innerText = '👑';
+                document.getElementById('ts-feedback-title').innerText = 'CEMERLANG! 2 MARKAH PENUH';
+                document.getElementById('ts-feedback-title').className = 'block text-2xl font-pixel text-green-300 mb-1';
+                document.getElementById('ts-feedback-desc').innerText = 'Tahniah! Anda berjaya menyalin jawapan lengkap.';
+                
+                document.getElementById('ts-blok').classList.add('hidden');
+                document.getElementById('ts-blok-pecah').classList.remove('hidden');
+                botSay("Hebat! Anda telah menulis ayat lengkap dengan betul! Sila ke soalan seterusnya.");
+            } else {
+                playSound('salah');
+                botSay("Sila salin semula Jawapan Penuh di atas!");
+            }
+        }
+
+        function nextSoalanTersurat() {
+            playSound('click');
+            latTersuratIdx++;
+            latTersuratHint = 0;
+            latTersuratHighlight = false;
+            if(latTersuratIdx >= SOALAN_TERSURAT.length) {
+                showKemenangan('Lombong Tersurat');
+            } else {
+                loadSoalanTersurat();
+            }
+        }
+
+        /* =========================================================================
+           LOGIK LATIHAN: GUA TERSIRAT (GAYA REACT)
+           ========================================================================= */
+        function mulaTersirat() { navTo('screen-latihan-tersirat'); loadSoalanTersirat(); botSay("Gua Tersirat amat misteri. Buka semua blok klu!"); }
+
+        function loadSoalanTersirat() {
+            if(latTersiratIdx >= SOALAN_TERSIRAT.length) { showKemenangan('Gua Tersirat'); return; }
+            const s = SOALAN_TERSIRAT[latTersiratIdx];
+            
+            document.getElementById('tsi-num').innerText = latTersiratIdx + 1;
+            document.getElementById('tsi-jenis-label').innerText = s.jenis === 'objektif' ? 'PILIHAN OBJEKTIF' : 'TULIS KESIMPULAN';
+            document.getElementById('tsi-tajuk').innerHTML = `<span>📖</span> Fail Misteri: ${s.tajuk}`;
+            document.getElementById('tsi-teks').innerText = s.teks;
+            document.getElementById('tsi-soalan').innerText = s.soalan;
+            
+            latTersiratKlus = [false, false, false, false, false];
+            renderKlusTersirat();
+
+            document.getElementById('tsi-obj-container').style.display = 'none';
+            document.getElementById('tsi-sub-container').style.display = 'none';
+            document.getElementById('tsi-feedback').classList.add('hidden');
+            document.getElementById('tsi-ralat').classList.add('hidden');
+            document.getElementById('tsi-pembetulan-container').classList.add('hidden');
+            document.getElementById('tsi-input').value = '';
+            document.getElementById('tsi-input').disabled = false;
+            document.getElementById('tsi-btn-semak').disabled = false;
+            document.getElementById('tsi-peti').classList.remove('hidden');
+            document.getElementById('tsi-mahkota').classList.add('hidden');
+
+            if(s.jenis === 'objektif') {
+                document.getElementById('tsi-obj-container').style.display = 'grid';
+                for(let i=0; i<3; i++) {
+                    const btn = document.getElementById(`tsi-obj-${i}`);
+                    btn.innerHTML = `<div class="flex-1 flex items-start gap-4"><div class="text-xs font-black px-2 py-1 rounded-lg shrink-0 mt-0.5 bg-[#3b0764] text-[#c084fc] border border-[#c084fc]/50">PILIHAN ${i+1}</div><span>${s.pilihan[i]}</span></div>
+                                     <div onclick="event.stopPropagation(); playSound('click'); playTTS('${s.pilihan[i].replace(/'/g, "\\'")}')" class="bg-[#c084fc] hover:bg-[#d8b4fe] text-[#3b0764] p-2 rounded-lg shrink-0 border-b-4 border-[#7e22ce] active:translate-y-1 ml-3" title="Dengar Pilihan"><i class="fas fa-volume-up"></i></div>`;
+                    btn.className = "w-full p-5 rounded-2xl border-2 text-lg font-pixel-text bg-black/60 border-white/20 text-gray-200 hover:bg-black/80 hover:border-white/40 text-left flex items-center justify-between transition-all cursor-pointer";
+                    btn.onclick = () => semakTersiratObjektif(i);
+                }
+            } else {
+                document.getElementById('tsi-sub-container').style.display = 'block';
+            }
+            
+            document.getElementById('dash-prog-tersirat').innerText = skorTersirat.length;
+        }
+
+        function renderKlusTersirat() {
+            const cont = document.getElementById('tsi-klu-container');
+            cont.innerHTML = '';
+            const s = SOALAN_TERSIRAT[latTersiratIdx];
+            
+            latTersiratKlus.forEach((isOpened, idx) => {
+                const div = document.createElement('div');
+                if(!isOpened) {
+                    div.className = "rounded-2xl border-4 text-center transition-all duration-300 select-none relative overflow-hidden flex flex-col justify-center min-h-[110px] bg-[#4a3018] border-[#b45309] hover:bg-[#78350f] hover:border-[#f59e0b] shadow-lg cursor-pointer transform hover:-translate-y-1";
+                    div.innerHTML = `<div class="flex flex-col items-center gap-2 py-3"><span class="text-3xl float-anim">📦</span><span class="text-[10px] font-black text-[#fde68a] bg-black/40 px-2 py-1 rounded-md border border-white/10">BLOK ${idx+1}</span></div>`;
+                    div.onclick = () => {
+                        playSound('gali');
+                        setTimeout(() => playSound('sparkle'), 150);
+                        
+                        latTersiratKlus[idx] = true;
+                        updateHUD(2, 5, 0, 0);
+                        botSay(`Jumpa klu: ${s.kluMisteri[idx]}`);
+                        playTTS(s.kluMisteri[idx]);
+                        renderKlusTersirat();
+                    };
+                } else {
+                    div.className = "rounded-2xl border-4 text-center transition-all duration-300 select-none relative overflow-hidden flex flex-col justify-center min-h-[110px] bg-[#3b0764]/60 border-[#c084fc] text-white shadow-[0_0_15px_rgba(168,85,247,0.3)] animate-fade-in";
+                    div.innerHTML = `<div class="text-left text-[11px] p-3 h-full flex flex-col justify-center relative">
+                                        <span class="text-[#a7f3d0] font-black block mb-1 text-[9px] uppercase tracking-wider">Klu ${idx+1}:</span>
+                                        <p class="italic leading-snug font-medium font-pixel-text text-xl pr-6">${s.kluMisteri[idx]}</p>
+                                        <div onclick="event.stopPropagation(); playSound('bell'); playTTS('${s.kluMisteri[idx].replace(/'/g, "\\'")}')" class="absolute bottom-2 right-2 text-[#f59e0b] hover:text-[#fbbf24] active:scale-90 bg-black/50 p-1.5 rounded-lg border border-[#f59e0b]/50 cursor-pointer" title="Dengar klu"><i class="fas fa-volume-up text-sm"></i></div>
+                                     </div>`;
+                }
+                cont.appendChild(div);
+            });
+        }
+
+        function semakTersiratObjektif(idx) {
+            const s = SOALAN_TERSIRAT[latTersiratIdx];
+            const jawapanPil = s.pilihan[idx];
+
+            if(jawapanPil === s.jawapanBetul) {
+                const btn = document.getElementById(`tsi-obj-${idx}`);
+                btn.className = "w-full p-5 rounded-2xl border-2 text-lg font-pixel-text text-left flex items-center justify-between bg-[#9333ea] border-[#c084fc] text-white shadow-[0_0_15px_#c084fc] scale-[1.02]";
+                btn.querySelector('div>div').className = "text-xs font-black px-2 py-1 rounded-lg shrink-0 mt-0.5 bg-white text-[#9333ea]";
+                tsiStatus = 'betul_2_markah';
+                showTersiratFeedback();
+            } else {
+                document.getElementById(`tsi-obj-${idx}`).classList.replace('bg-black/60', 'bg-red-900');
+                document.getElementById(`tsi-obj-${idx}`).classList.replace('border-white/20', 'border-red-500');
+                playSound('salah');
+                botSay("Jawapan kurang tepat. Gali blok misteri berhampiran untuk bantuan klu!");
+                setTimeout(() => {
+                    document.getElementById(`tsi-obj-${idx}`).classList.replace('bg-black/60', 'bg-red-900');
+                    document.getElementById(`tsi-obj-${idx}`).classList.replace('border-white/20', 'border-white/20');
+                }, 1500);
+            }
+        }
+
+        function semakTersiratSubjektif() {
+            const input = document.getElementById('tsi-input').value;
+            if(!input.trim()) return;
+            const s = SOALAN_TERSIRAT[latTersiratIdx];
+            const status = semakJawapan(input, s.jawapanBetul);
+
+            document.getElementById('tsi-ralat').classList.add('hidden');
+
+            if(status === 'ejaan_salah') {
+                playSound('salah');
+                document.getElementById('tsi-ralat').classList.remove('hidden');
+                document.getElementById('tsi-ralat-klu').innerText = s.jawapanBetul;
+                botSay("Mantra ditolak kerana ejaan salah!");
+            } else if (status === 'salah') {
+                playSound('salah');
+                botSay("Mantra tidak berkesan. Gali blok misteri berhampiran untuk klu.");
+            } else {
+                tsiStatus = status;
+                document.getElementById('tsi-input').disabled = true;
+                document.getElementById('tsi-btn-semak').disabled = true;
+                showTersiratFeedback();
+            }
+        }
+
+        function showTersiratFeedback() {
+            document.getElementById('tsi-feedback').classList.remove('hidden');
+            const box = document.getElementById('tsi-feedback-box');
+            const icon = document.getElementById('tsi-feedback-icon');
+            const title = document.getElementById('tsi-feedback-title');
+            const desc = document.getElementById('tsi-feedback-desc');
+            const btnNext = document.getElementById('tsi-btn-next');
+            const contPembetulan = document.getElementById('tsi-pembetulan-container');
+            const nota = document.getElementById('tsi-nota');
+            const s = SOALAN_TERSIRAT[latTersiratIdx];
+
+            contPembetulan.classList.add('hidden');
+            nota.classList.add('hidden');
+            btnNext.style.display = 'none';
+
+            if(tsiStatus === 'betul_2_markah') {
+                playSound('betul_penuh');
+                box.className = "p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#3b0764] border-[#A855F7] shadow-[0_0_30px_rgba(168,85,247,0.4)]";
+                icon.innerText = '👑'; title.innerText = 'PENAAKULAN BIJAK! 2 MARKAH'; title.className = 'block text-2xl font-pixel text-[#e9d5ff] mb-1';
+                desc.innerText = 'Sempurna! Anda berjaya merungkaikan maksud tersirat dengan ayat yang cantik.';
+                nota.classList.remove('hidden');
+                document.getElementById('tsi-nota-teks').innerText = s.penjelasan;
+                btnNext.style.display = 'block';
+                updateHUD(30, calcXPBonus(60), 3, 2);
+                
+                if(!skorTersirat.includes(s.id)) skorTersirat.push(s.id);
+                document.getElementById('dash-prog-tersirat').innerText = skorTersirat.length;
+                document.getElementById('tsi-peti').classList.add('hidden');
+                document.getElementById('tsi-mahkota').classList.remove('hidden');
+                botSay("Cemerlang! Anda mendapat dua markah penuh.");
+                if(skorTersirat.length === SOALAN_TERSIRAT.length && !lencana.includes('Detektif Tersirat')) lencana.push('Detektif Tersirat');
+            } else if (tsiStatus === 'betul_1_markah') {
+                playSound('betul_separa');
+                box.className = "p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#0f172a] border-blue-500";
+                icon.innerText = '💎'; title.innerText = 'TAHNIAH! 1 MARKAH'; title.className = 'block text-2xl font-pixel text-blue-300 mb-1';
+                desc.innerText = 'Hampir tepat! Kata kunci diterima, namun ayat masih belum lengkap. Sila salin ayat penuh di bawah untuk dapat markah penuh dan butang seterusnya.';
+                contPembetulan.classList.remove('hidden');
+                document.getElementById('tsi-pembetulan-contoh').innerText = s.jawapanLengkap;
+                document.getElementById('tsi-input-pembetulan').value = '';
+                updateHUD(15, calcXPBonus(30), 1, 1);
+                if(!skorTersirat.includes(s.id)) skorTersirat.push(s.id);
+                botSay("1 Markah diberi. Salin ayat penuh di bawah untuk dapat markah penuh dan butang seterusnya.");
+            }
+        }
+
+        function semakTersiratPembetulan() {
+            const input = document.getElementById('tsi-input-pembetulan').value;
+            const s = SOALAN_TERSIRAT[latTersiratIdx];
+            const status = semakJawapan(input, s.jawapanBetul);
+            
+            document.getElementById('tsi-ralat').classList.add('hidden');
+            if(status === 'ejaan_salah') {
+                playSound('salah');
+                botSay("Ejaan salah. Sila semak.");
+            } else if(status === 'betul_2_markah' || (status === 'betul_1_markah' && input.split(/\s+/).length >= 4)) {
+                playSound('betul_penuh');
+                document.getElementById('tsi-pembetulan-container').classList.add('hidden');
+                document.getElementById('tsi-btn-next').style.display = 'block';
+                updateHUD(15, calcXPBonus(30), 2, 1);
+                
+                document.getElementById('tsi-feedback-box').className = "p-6 border-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xl bg-[#3b0764] border-[#A855F7] shadow-[0_0_30px_rgba(168,85,247,0.4)]";
+                document.getElementById('tsi-feedback-icon').innerText = '👑';
+                document.getElementById('tsi-feedback-title').innerText = 'PENAAKULAN BIJAK! 2 MARKAH';
+                document.getElementById('tsi-feedback-title').className = 'block text-2xl font-pixel text-[#e9d5ff] mb-1';
+                document.getElementById('tsi-feedback-desc').innerText = 'Tahniah! Anda berjaya menyalin jawapan lengkap.';
+                
+                document.getElementById('tsi-peti').classList.add('hidden');
+                document.getElementById('tsi-mahkota').classList.remove('hidden');
+                botSay("Luar biasa! Pembetulan anda tepat.");
+            } else {
+                playSound('salah');
+                botSay("Sila salin semula Jawapan Penuh di atas!");
+            }
+        }
+
+        function nextSoalanTersirat() {
+            playSound('click');
+            latTersiratIdx++;
+            if(latTersiratIdx >= SOALAN_TERSIRAT.length) {
+                showKemenangan('Gua Tersirat');
+            } else {
+                loadSoalanTersirat();
+            }
+        }
+
+        /* =========================================================================
+           KEDAI & KEMENANGAN EPIK
+           ========================================================================= */
+        function updateShopUI() {
+            const cont = document.getElementById('kedai-container');
+            if(cont) cont.innerHTML = '';
+            const eCount = document.getElementById('kedai-em');
+            const bCount = document.getElementById('kedai-br');
+            if(eCount) eCount.innerText = emeralds;
+            if(bCount) bCount.innerText = berlian;
+
+            let boostStr = "+0% XP";
+            if(inventory.includes('beliung_berlian')) boostStr = "+25% XP";
+            else if(inventory.includes('beliung_besi')) boostStr = "+10% XP";
+            
+            const dB = document.getElementById('dash-boost-xp');
+            if(dB) dB.innerText = boostStr;
+
+            ITEMS_KEDAI.forEach(item => {
+                const isOwned = inventory.includes(item.id);
+                if(cont) {
+                    const div = document.createElement('div');
+                    div.className = "glass-panel border-4 border-[#F59E0B]/30 rounded-3xl p-6 flex flex-col justify-between items-center text-center relative shadow-xl transform transition hover:-translate-y-2";
+                    
+                    let btnHTML = '';
+                    if(isOwned) {
+                        btnHTML = `<span class="absolute top-3 right-3 bg-[#22c55e] text-white text-[10px] font-black px-3 py-1 rounded-full shadow-md border border-white/20">DILENGKAPI</span><button disabled class="w-full bg-black/50 text-gray-400 py-4 rounded-2xl text-sm font-black cursor-not-allowed border-2 border-white/10 mt-4">Sudah Dimiliki</button>`;
+                    } else {
+                        const clr = item.jenis === 'emeralds' ? 'bg-[#f59e0b] hover:bg-[#fbbf24] border-[#b45309] text-[#451a03]' : 'bg-[#0ea5e9] hover:bg-[#38bdf8] border-[#0284c7] text-white';
+                        const iconType = item.jenis === 'emeralds' ? '💎' : '🔮';
+                        btnHTML = `<button onclick="beliBarang('${item.id}')" class="w-full py-4 px-4 rounded-2xl text-sm font-black border-b-8 flex items-center justify-center gap-2 active:translate-y-2 shadow-lg transition-all mt-4 ${clr}">Beli: ${item.harga} ${iconType}</button>`;
+                    }
+
+                    div.innerHTML = `<div><span class="text-6xl block my-5 drop-shadow-xl float-anim">${item.ikon}</span><h4 class="font-black text-xl text-yellow-300 font-pixel drop-shadow-sm">${item.nama}</h4><p class="text-xs text-white my-3 leading-relaxed font-pixel-text text-xl">${item.huraian}</p></div>${btnHTML}`;
+                    cont.appendChild(div);
+                }
+            });
+
+            // Update Dashboard Inventory
+            const invCont = document.getElementById('dash-inventory');
+            if(invCont) {
+                if(inventory.length > 0) {
+                    invCont.innerHTML = inventory.map(id => {
+                        const item = ITEMS_KEDAI.find(i => i.id === id);
+                        return `<span class="text-2xl bg-[#3B2416] p-2 rounded-xl border-2 border-[#F59E0B] shadow-[0_0_10px_#F59E0B] float-anim" title="${item.nama}">${item.ikon}</span>`;
+                    }).join('');
+                } else {
+                    invCont.innerHTML = '<span class="text-xs text-gray-500 italic">Tiada peralatan di lombong.</span>';
+                }
+            }
+        }
+
+        function beliBarang(id) {
+            const item = ITEMS_KEDAI.find(i => i.id === id);
+            if(item.jenis === 'emeralds' && emeralds >= item.harga) {
+                updateHUD(-item.harga, 0, 0, 0);
+                inventory.push(id);
+                playSound('beli');
+                updateShopUI();
+                botSay(`Berjaya beli ${item.nama}!`);
+            } else if(item.jenis === 'berlian' && berlian >= item.harga) {
+                updateHUD(0, 0, -item.harga, 0);
+                inventory.push(id);
+                playSound('beli');
+                updateShopUI();
+                botSay(`Berjaya beli ${item.nama}!`);
+            } else {
+                playSound('error');
+                botSay(`Tidak cukup mata ganjaran! Kumpul lagi.`);
+            }
+        }
+
+        function showKemenangan(jenis) {
+            playSound('level_up');
+            document.getElementById('tamat-desc').innerText = jenis;
+            document.getElementById('screen-latihan-tamat').classList.remove('hidden-screen');
+            updateHUD(50, 500, 5, 0);
+        }
+
+        function resetLatihan() {
+            playSound('click');
+            latTersuratIdx = 0; latTersiratIdx = 0;
+            latTersuratHint = 0; latTersuratHighlight = false;
+            latTersiratKlus = [false, false, false, false, false];
+            tsStatus = null; tsiStatus = null;
+            document.getElementById('screen-latihan-tamat').classList.add('hidden-screen');
+            navTo('screen-latihan-dash');
+        }
+
+        function resetGame() {
+            emeralds = 15; xp = 50; berlian = 2; markahTotal = 0; tahapLvl = 1;
+            inventory = []; lencana = [];
+            document.getElementById('emerald-count').innerText = emeralds;
+            document.getElementById('xp-count').innerText = xp;
+            document.getElementById('berlian-count').innerText = berlian;
+            document.getElementById('markah-count').innerText = markahTotal;
+            navTo('screen-landing');
+        }
+
+        /* =========================================================================
+           CHATBOT AI KENYALANG & SPEECH TO TEXT
+           ========================================================================= */
+        function mulakanRakamanLisan() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                botSay("Maaf, fungsi suara tidak disokong pada peranti/pelayar ini.");
+                return;
+            }
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            pengesanSuara = new SpeechRecognition();
+            pengesanSuara.lang = 'ms-MY';
+            pengesanSuara.interimResults = false;
+
+            pengesanSuara.onstart = function() {
+                playSound('click');
+                document.getElementById('btn-mic').classList.replace('bg-[#38bdf8]', 'bg-red-600');
+                document.getElementById('btn-mic').classList.add('animate-pulse');
+            };
+            
+            pengesanSuara.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('chat-input').value = transcript;
+                hantarMesejKenyalang();
+            };
+            
+            pengesanSuara.onerror = function(e) {
+                document.getElementById('btn-mic').classList.replace('bg-red-600', 'bg-[#38bdf8]');
+                document.getElementById('btn-mic').classList.remove('animate-pulse');
+            };
+            
+            pengesanSuara.onend = function() {
+                document.getElementById('btn-mic').classList.replace('bg-red-600', 'bg-[#38bdf8]');
+                document.getElementById('btn-mic').classList.remove('animate-pulse');
+            };
+
+            pengesanSuara.start();
+        }
+
+        function renderKenyalangChat() {
+            const chatBox = document.getElementById('chat-messages');
+            if(!chatBox) return;
+            chatBox.innerHTML = pesanKenyalang.map((m) => {
+                const isMurid = m.pengirim === 'murid';
+                const safeTeks = m.teks.replace(/[`'"]/g, ''); // safe string for onclick TTS
+                const audioBtn = !isMurid ? `<button onclick="playSound('bell'); playTTS('${safeTeks}')" class="mt-3 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] font-black text-[10px] px-3 py-1.5 rounded-lg border-b-2 border-[#b45309] active:translate-y-1 flex items-center gap-2 shadow-md"><i class="fas fa-volume-up"></i> DENGAR</button>` : '';
+
+                return `<div class="flex flex-col ${isMurid ? 'items-end' : 'items-start'}">
+                            <span class="text-[10px] font-pixel text-[#fde68a] uppercase font-black mb-1 drop-shadow-sm">${isMurid ? namaMurid : 'Burung Kenyalang'}</span>
+                            <div class="p-4 rounded-2xl text-sm font-medium leading-relaxed max-w-[90%] shadow-lg font-pixel-text text-xl ${isMurid ? 'bg-gradient-to-br from-[#d97706] to-[#b45309] text-white rounded-br-sm' : 'bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-[#fef3c7] border border-[#F59E0B]/50 rounded-bl-sm'}">
+                                ${m.teks}
+                                ${audioBtn}
+                            </div>
+                        </div>`;
+            }).join('');
+            
+            if(sedangMemuatKenyalang) {
+                chatBox.innerHTML += `<div class="flex items-center gap-2 text-xs text-[#F59E0B] font-bold italic font-pixel"><span class="animate-spin text-lg">⚙️</span> Kenyalang berfikir...</div>`;
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function hantarMesejKenyalang(soalanDihantar) {
+            const inputEl = document.getElementById('chat-input');
+            const btnEl = document.getElementById('chat-btn');
+            const query = soalanDihantar || inputEl.value;
+            if (!query.trim()) return;
+
+            playSound('click');
+            pesanKenyalang.push({ pengirim: 'murid', teks: query });
+            inputEl.value = '';
+            sedangMemuatKenyalang = true;
+            renderKenyalangChat();
+            
+            btnEl.disabled = true;
+            inputEl.disabled = true;
+
+            const apiKey = ""; 
+            const systemPrompt = `Anda ialah maskot Burung Kenyalang yang sangat mesra, suka membantu, dan bijak. Anda merupakan rakan pembimbing Bahasa Melayu untuk murid-murid Tahun 2 sekolah rendah.
+Matlamat anda adalah untuk membimbing mereka dalam pemahaman petikan, membina ayat penuh yang betul, dan mengajar beza antara "Isi Tersurat" dan "Isi Tersirat".
+ARAHAN PENTING UNTUK ANDA:
+1. JAWAB DALAM 1 ATAU 2 AYAT SAHAJA. TERUS KEPADA ISI PENTING DAN TIDAK MELERET.
+2. Gunakan Bahasa Melayu standard dan formal yang mudah difahami. DILARANG menggunakan dialek.
+3. Jangan berikan jawapan kepada soalan secara terus, cuma berikan klu ringkas yang berkaitan.`;
+
+            const fetchWithRetry = async (retries = 3) => {
+                for(let i=0; i<retries; i++) {
+                    try {
+                        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: query }] }],
+                                systemInstruction: { parts: [{ text: systemPrompt }] }
+                            })
+                        });
+                        if(res.ok) return await res.json();
+                    } catch(e) {
+                        if(i === retries-1) throw e;
+                        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+                    }
+                }
+            };
+
+            try {
+                const data = await fetchWithRetry();
+                const output = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, boleh terangkan lebih lanjut?";
+                pesanKenyalang.push({ pengirim: 'kenyalang', teks: output.replace(/[*#_]/g, "") });
+            } catch (error) {
+                const mesejRalat = "Maaf, kuasa magis Kenyalang terputus. Cuba sebentar lagi.";
+                pesanKenyalang.push({ pengirim: 'kenyalang', teks: mesejRalat });
+            } finally {
+                sedangMemuatKenyalang = false;
+                btnEl.disabled = false;
+                inputEl.disabled = false;
+                renderKenyalangChat();
+            }
+        }
+    </script>
+</body>
+</html>
